@@ -95,7 +95,7 @@
                 </div>
             </div>
 
-            <!-- GRID 8 IKON LAYANAN DENGAN BACKGROUND GAMBAR 80% JELAS -->
+            <!-- GRID 8 IKON LAYANAN -->
             <div class="relative overflow-hidden bg-slate-900 rounded-3xl p-4 grab-shadow border border-slate-200">
                 <div id="svc-bg-1" class="svc-bg-layer opacity-100" style="background-image:url('https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=900&q=80');"></div>
                 <div id="svc-bg-2" class="svc-bg-layer opacity-0"></div>
@@ -268,7 +268,7 @@
             </div>
         </main>
 
-        <!-- BANNER MELAYANG DOWNLOAD APLIKASI (GAYA TOKOPEDIA) -->
+        <!-- BANNER MELAYANG DOWNLOAD APLIKASI -->
         <div id="floating-download-banner" class="fixed bottom-16 left-1/2 -translate-x-1/2 w-[94%] max-w-[424px] bg-white/95 backdrop-blur border border-teal-200 rounded-2xl px-3 py-2.5 z-[34] shadow-2xl flex items-center gap-2.5 fade-in transition-all">
             <button type="button" onclick="dismissFloatingDownloadBanner()" class="w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-[10px] shrink-0" title="Tutup">
                 <i class="fa-solid fa-xmark"></i>
@@ -285,7 +285,7 @@
             </button>
         </div>
 
-        <!-- Mini-Bar Pesanan Aktif Menempel -->
+        <!-- Mini-Bar Pesanan Aktif -->
         <div id="active-order-minibar" class="hidden fixed bottom-16 left-1/2 -translate-x-1/2 w-[92%] max-w-[416px] bg-slate-900/95 text-white rounded-2xl px-3.5 py-2.5 z-30 shadow-2xl border border-teal-400/30 flex items-center justify-between gap-2 fade-in">
             <div class="min-w-0">
                 <p class="text-[9px] font-extrabold uppercase tracking-wider text-teal-300" id="minibar-status">Order Aktif</p>
@@ -307,18 +307,18 @@
         </nav>
     </div>
 
-    <!-- MODAL BANTUAN IZIN LOKASI / BROWSER -->
+    <!-- MODAL BANTUAN IZIN LOKASI -->
     <div id="gps-help-modal" class="fixed inset-0 bg-slate-900/70 z-[88] hidden items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3 shadow-2xl fade-in text-xs">
             <div class="flex items-center justify-between">
                 <h3 class="font-extrabold text-sm text-slate-800 flex items-center gap-1.5"><i class="fa-solid fa-location-crosshairs text-[#0d9488]"></i> Izin Lokasi GPS</h3>
                 <button type="button" onclick="closeGpsHelpModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <p class="text-[11px] text-slate-600 leading-relaxed" id="gps-help-reason">Jika GPS gagal di browser HP (terutama saat dibuka dari WhatsApp/WebView), ikuti langkah cepat ini:</p>
+            <p class="text-[11px] text-slate-600 leading-relaxed" id="gps-help-reason">Jika GPS gagal di browser HP, ikuti langkah cepat ini:</p>
             <ol class="list-decimal list-inside space-y-1.5 text-[11px] text-slate-700 bg-teal-50/70 border border-teal-100 rounded-2xl p-3">
                 <li>Aktifkan <b>Lokasi / GPS</b> di pengaturan HP.</li>
-                <li>Ketuk ikon gembok/pengaturan di address bar lalu izinkan <b>Lokasi</b> (jika terblokir, pop-up tidak bisa muncul otomatis).</li>
-                <li>Untuk GitHub Pages (`https://`), buka tautan ini di <b>Chrome / Safari</b>. Jika masih file lokal (`file://`), salin link lalu buka via hosting/HTTPS.</li>
+                <li>Ketuk ikon gembok di address bar lalu izinkan <b>Lokasi</b>.</li>
+                <li>Buka tautan HTTPS di <b>Chrome / Safari</b>.</li>
             </ol>
             <div class="flex gap-2 pt-1">
                 <button type="button" onclick="closeGpsHelpModal(); requestLocationPermission(true);" class="flex-1 py-2.5 bg-[#0d9488] text-white font-extrabold rounded-xl">Coba Lagi GPS</button>
@@ -340,7 +340,6 @@
                 </div>
             </div>
 
-            <!-- NOTEPAD MELAYANG CARA ISI SESUAI LAYANAN -->
             <div id="service-guide-notepad" class="hidden sticky top-0 z-[35] bg-amber-50/95 backdrop-blur border-2 border-amber-300 rounded-2xl p-3 shadow-xl space-y-2 text-xs fade-in">
                 <div class="flex items-center justify-between gap-2">
                     <p class="font-extrabold text-amber-950 text-[11px] flex items-center gap-1.5">
@@ -489,7 +488,7 @@
         </div>
     </div>
 
-    <!-- MODAL CHAT DRIVER (2 ALTERNATIF: CHAT APP & WA DRIVER) -->
+    <!-- MODAL CHAT DRIVER -->
     <div id="cust-chat-modal" class="fixed inset-0 bg-slate-900/70 z-[85] hidden items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl flex flex-col max-h-[85vh] shadow-2xl fade-in text-xs overflow-hidden">
             <div class="bg-[#0d9488] text-white px-4 py-3 flex items-center justify-between gap-2">
@@ -539,6 +538,7 @@
     <script>
         const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwYW5aoxO7mbcCH3L81MOoPcB_tpiSiiH_Ack7KtDNawyHppgSfbVKww7VQlvc6VyI/exec';
         const DEFAULT_ADMIN_WA = '6281234567890';
+        const ONESIGNAL_APP_ID = '28d078c4-6290-46c5-9326-f09a7ccc67b2';
         const DEFAULT_CENTER = [-3.3375, 114.5905];
         const SERVICE_META = {
             ojek: { title: 'Ojek / Antar Jemput', pickupLabel: 'Titik Jemput Kamu', dropoffLabel: 'Tujuan Antar', guideTitle: 'Notepad Cara Isi • Antar Jemput', steps: ['Tekan tombol GPS atau Peta untuk mengunci titik jemput & tujuan.', 'Pastikan jarak (km) sesuai rute agar estimasi ongkir tepat.', 'Tulis patokan rumah/pagar di catatan bila perlu.'], sample: 'Jemput depan pagar rumah, pakai helm.' },
@@ -558,6 +558,18 @@
         ];
         try { const cachedBgs = JSON.parse(localStorage.getItem('obb_cust_service_bgs') || 'null'); if (Array.isArray(cachedBgs) && cachedBgs.length > 0) SERVICE_BGS = cachedBgs; } catch (_) {}
         let svcBgIdx = 0, svcBgFront = 1;
+
+        function initOneSignal() {
+            try {
+                if (!ONESIGNAL_APP_ID || ONESIGNAL_APP_ID.includes('GANTI_')) return;
+                if (window.plugins && window.plugins.OneSignal) {
+                    window.plugins.OneSignal.initialize(ONESIGNAL_APP_ID);
+                    if (window.plugins.OneSignal.Notifications && typeof window.plugins.OneSignal.Notifications.requestPermission === 'function') {
+                        window.plugins.OneSignal.Notifications.requestPermission(true);
+                    }
+                }
+            } catch (_) {}
+        }
 
         function compressImageFile(file, maxWidth = 800, quality = 0.65) {
             return new Promise((resolve, reject) => {
@@ -751,7 +763,7 @@
             const finishRequest = (isDenied) => {
                 if (isDenied) {
                     setGpsPermBadge('Blokir');
-                    const msg = 'Izin lokasi diblokir di browser. Pop-up izin tidak bisa muncul otomatis lagi—buka ikon gembok/pengaturan situs lalu izinkan Lokasi.';
+                    const msg = 'Izin lokasi diblokir di browser. Buka ikon gembok/pengaturan situs lalu izinkan Lokasi.';
                     showToast(msg, 'error');
                     if (showModalOnError) openGpsHelpModal(msg);
                     return;
@@ -795,10 +807,6 @@
 
         function loadNearbyWarungByGPS(showNotify = false) {
             const labelEl = document.getElementById('warung-gps-label');
-            const listEl = document.getElementById('warung-info-list');
-            if (listEl && !listEl.children.length) {
-                listEl.innerHTML = [0, 1, 2].map(() => `<div class="min-w-[170px] bg-white rounded-2xl overflow-hidden border border-slate-100 shrink-0"><div class="h-24 skeleton-pulse"></div><div class="p-2.5 space-y-1.5"><div class="h-3 w-3/4 rounded skeleton-pulse"></div><div class="h-2.5 w-1/2 rounded skeleton-pulse"></div></div></div>`).join('');
-            }
             renderWarungCards(FALLBACK_WARUNG);
             if (!navigator.geolocation) return;
             if (labelEl) labelEl.textContent = 'Mencari...';
@@ -847,9 +855,6 @@
             el.onclick = () => { el.remove(); openCustChat(orderId); };
             box.appendChild(el);
             setTimeout(() => el.remove(), 7000);
-            if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
-                try { const n = new Notification(title, { body: preview }); n.onclick = () => { window.focus(); openCustChat(orderId); n.close(); }; } catch (_) {}
-            }
         }
         let lastCustChatCounts = {};
         let hasCustSyncedOnce = false;
@@ -872,7 +877,6 @@
         function switchBottomTab(tab) { ['home','pay','activity','inbox'].forEach(t => { document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab); document.getElementById(`bnav-${t}`).className = t === tab ? 'relative flex flex-col items-center gap-0.5 text-[#0d9488] font-extrabold w-1/4' : 'relative flex flex-col items-center gap-0.5 text-slate-400 font-semibold w-1/4'; }); if (tab === 'activity') renderActivityList(); }
         function chatAdminWA(msg) { window.open(`https://wa.me/${formatWaNumber(config.adminWa)}?text=${encodeURIComponent(msg)}`, '_blank'); }
 
-        // ALTERNATIF 2: PELANGGAN WA DULUAN KE DRIVER (PRIVASI AMAN)
         function findDriverForOrder(o) {
             if (!o) return null;
             const list = Array.isArray(config.driversList) ? config.driversList : [];
@@ -1186,7 +1190,16 @@
             if (!silent) showToast('Data disinkronkan!', 'success');
         }
 
-        applyUserProfileToUI(); renderDriverSummary(); updateActivityBadge(); syncFloatingDownloadBannerPosition(); refreshGpsPermissionBadge(); startServiceBgCrossfade(); startSmoothAutoSlides(); loadNearbyWarungByGPS(false); syncMyOrders(true);
+        applyUserProfileToUI();
+        renderDriverSummary();
+        updateActivityBadge();
+        syncFloatingDownloadBannerPosition();
+        refreshGpsPermissionBadge();
+        startServiceBgCrossfade();
+        startSmoothAutoSlides();
+        loadNearbyWarungByGPS(false);
+        initOneSignal();
+        syncMyOrders(true);
         setInterval(() => syncMyOrders(true), 15000);
     </script>
 </body>
