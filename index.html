@@ -592,9 +592,12 @@
                 // Mode Web (GitHub Pages / HTTPS) — muat SDK secara dinamis agar preview tidak error
                 if (window.location.protocol === 'https:' && !window.__oneSignalWebLoaded) {
                     window.__oneSignalWebLoaded = true;
+                    window.__osStatus = 'memuat_sdk';
+                    window.__osError = '';
                     window.OneSignalDeferred = window.OneSignalDeferred || [];
                     window.OneSignalDeferred.push(async function(OneSignal) {
                         try {
+                            window.__osStatus = 'init';
                             await OneSignal.init({
                                 appId: ONESIGNAL_APP_ID,
                                 serviceWorkerPath: '/banjar.banar/OneSignalSDKWorker.js',
@@ -602,17 +605,25 @@
                                 serviceWorkerParam: { scope: '/banjar.banar/' },
                                 notifyButton: { enable: true }
                             });
+                            window.__osStatus = 'siap';
+                            window.__osInstance = OneSignal;
                             // Munculkan pop-up izin otomatis setelah halaman siap
                             if (OneSignal.Slidedown && typeof OneSignal.Slidedown.promptPush === 'function') {
                                 OneSignal.Slidedown.promptPush();
                             }
                         } catch (err) {
+                            window.__osStatus = 'error';
+                            window.__osError = err && err.message ? err.message : String(err);
                             console.warn('OneSignal init:', err);
                         }
                     });
                     const s = document.createElement('script');
                     s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';
                     s.defer = true;
+                    s.onerror = function() {
+                        window.__osStatus = 'gagal_load_cdn';
+                        window.__osError = 'Script OneSignalSDK.page.js gagal dimuat (diblokir AdBlock/jaringan).';
+                    };
                     document.head.appendChild(s);
                 }
             } catch (_) {}
@@ -626,31 +637,52 @@
                     showToast('Meminta izin notifikasi aplikasi...', 'info');
                     return;
                 }
-                // Mode Web (GitHub Pages)
-                if (window.OneSignalDeferred) {
-                    showToast('Menghubungi OneSignal...', 'info');
-                    window.OneSignalDeferred.push(async function(OneSignal) {
-                        try {
-                            const perm = OneSignal.Notifications ? OneSignal.Notifications.permission : false;
-                            const subId = OneSignal.User && OneSignal.User.PushSubscription ? OneSignal.User.PushSubscription.id : null;
-                            if (perm && subId) {
-                                showToast('Aktif! ID: ' + String(subId).slice(0, 8) + '...', 'success');
-                                return;
-                            }
-                            if (OneSignal.Notifications && typeof OneSignal.Notifications.requestPermission === 'function') {
-                                await OneSignal.Notifications.requestPermission();
-                            } else if (OneSignal.Slidedown && typeof OneSignal.Slidedown.promptPush === 'function') {
-                                await OneSignal.Slidedown.promptPush({ force: true });
-                            }
-                            const newSubId = OneSignal.User && OneSignal.User.PushSubscription ? OneSignal.User.PushSubscription.id : null;
-                            if (newSubId) {
-                                showToast('Berhasil daftar! ID: ' + String(newSubId).slice(0, 8) + '...', 'success');
-                            } else {
-                                showToast('Izin Browser: ' + (window.Notification ? Notification.permission : 'tidak didukung') + ' • Belum dapat ID', 'error');
-                            }
-                        } catch (err) {
-                            showToast('Error OneSignal: ' + (err && err.message ? err.message : err), 'error');
+                // Jika init OneSignal sebelumnya sudah error, langsung tampilkan errornya
+                if (window.__osStatus === 'error' || window.__osStatus === 'gagal_load_cdn') {
+                    showToast('Error: ' + (window.__osError || window.__osStatus), 'error');
+                    return;
+                }
+                // Jika sudah siap (instance tersimpan), langsung jalankan tanpa antre
+                const runWithInstance = async (OneSignal) => {
+                    try {
+                        const perm = OneSignal.Notifications ? OneSignal.Notifications.permission : false;
+                        const subId = OneSignal.User && OneSignal.User.PushSubscription ? OneSignal.User.PushSubscription.id : null;
+                        if (perm && subId) {
+                            showToast('Aktif! ID: ' + String(subId).slice(0, 8) + '...', 'success');
+                            return;
                         }
+                        if (OneSignal.Notifications && typeof OneSignal.Notifications.requestPermission === 'function') {
+                            await OneSignal.Notifications.requestPermission();
+                        } else if (OneSignal.Slidedown && typeof OneSignal.Slidedown.promptPush === 'function') {
+                            await OneSignal.Slidedown.promptPush({ force: true });
+                        }
+                        const newSubId = OneSignal.User && OneSignal.User.PushSubscription ? OneSignal.User.PushSubscription.id : null;
+                        if (newSubId) {
+                            showToast('Berhasil daftar! ID: ' + String(newSubId).slice(0, 8) + '...', 'success');
+                        } else {
+                            showToast('Izin Browser: ' + (window.Notification ? Notification.permission : 'tidak didukung') + ' • Belum dapat ID', 'error');
+                        }
+                    } catch (err) {
+                        showToast('Error OneSignal: ' + (err && err.message ? err.message : err), 'error');
+                    }
+                };
+                if (window.__osInstance) {
+                    runWithInstance(window.__osInstance);
+                    return;
+                }
+                // Mode Web (GitHub Pages) dengan timeout 4 detik agar tidak macet
+                if (window.OneSignalDeferred) {
+                    showToast('Menghubungi OneSignal (' + (window.__osStatus || 'menunggu') + ')...', 'info');
+                    let done = false;
+                    const timer = setTimeout(() => {
+                        if (!done) {
+                            showToast('Timeout! Status: ' + (window.__osStatus || 'init') + (window.__osError ? ' • ' + window.__osError : ''), 'error');
+                        }
+                    }, 4000);
+                    window.OneSignalDeferred.push(async function(OneSignal) {
+                        done = true;
+                        clearTimeout(timer);
+                        await runWithInstance(OneSignal);
                     });
                 } else {
                     showToast('SDK belum termuat. Protokol: ' + window.location.protocol, 'error');
