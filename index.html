@@ -35,20 +35,11 @@
             background: linear-gradient(180deg, rgba(15, 23, 42, 0.04) 0%, rgba(15, 23, 42, 0.25) 55%, rgba(15, 23, 42, 0.78) 100%);
         }
         .tabular-nums { font-variant-numeric: tabular-nums; }
-        .skeleton-pulse {
-            background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
-            background-size: 200% 100%;
-            animation: skeletonShimmer 1.4s ease-in-out infinite;
-        }
-        @keyframes skeletonShimmer {
-            0% { background-position: 200% 0; }
-            100% { background-position: -200% 0; }
-        }
     </style>
 </head>
 <body class="text-slate-800 antialiased flex justify-center min-h-screen overflow-x-hidden bg-slate-100">
     <div class="w-full max-w-md bg-[#f8fafc] min-h-screen flex flex-col relative shadow-2xl pb-32 overflow-x-hidden">
-        <!-- HEADER GAYA GRAB -->
+        <!-- HEADER -->
         <header class="bg-gradient-to-r from-[#0f766e] via-[#0d9488] to-[#14b8a6] px-4 py-2.5 sticky top-0 z-30 text-white shadow-sm">
             <div class="flex items-center justify-between gap-2.5">
                 <div class="min-w-0 flex-1">
@@ -58,9 +49,6 @@
                     </p>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" onclick="triggerNotificationPrompt()" id="btn-notif-bell" class="w-8 h-8 rounded-full bg-white/20 border border-white/40 text-white flex items-center justify-center shrink-0 shadow-sm active:scale-95 transition" title="Aktifkan Notifikasi">
-                        <i class="fa-solid fa-bell text-amber-300 text-xs"></i>
-                    </button>
                     <button type="button" onclick="requestLocationPermission(true)" id="btn-gps-perm" class="px-2.5 h-8 rounded-full bg-white/20 border border-white/40 text-white flex items-center gap-1 text-[10px] font-extrabold shadow-sm active:scale-95 transition" title="Izin Lokasi GPS">
                         <i class="fa-solid fa-location-crosshairs text-amber-300 text-xs"></i>
                         <span id="gps-perm-label">Izin Lokasi</span>
@@ -82,7 +70,6 @@
                 <button type="button" onclick="quickSearchOrder()" class="px-3.5 py-1.5 bg-[#0d9488] hover:bg-[#0f766e] text-white text-[11px] font-bold rounded-full shadow-sm active:scale-95 transition">Pesan</button>
             </div>
 
-            <!-- Chip Kategori Cepat -->
             <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
                 <button type="button" onclick="openOrderSheet('makanan', 'Titip Sarapan')" class="px-3 py-1 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-700 hover:border-[#0d9488] hover:text-[#0d9488] shrink-0 transition">Sarapan</button>
                 <button type="button" onclick="openOrderSheet('makanan', 'Titip Soto Banjar')" class="px-3 py-1 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-700 hover:border-[#0d9488] hover:text-[#0d9488] shrink-0 transition">Soto Banjar</button>
@@ -105,42 +92,42 @@
                 <div class="absolute inset-0 svc-bottom-scrim pointer-events-none"></div>
 
                 <div class="relative z-10 flex items-center justify-between mb-3 px-0.5">
-                    <span class="text-[11px] font-extrabold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">Pilih Layanan</span>
+                    <span class="text-[11px] font-extrabold text-white drop-shadow">Pilih Layanan</span>
                     <span id="svc-bg-badge" class="px-2 py-0.5 rounded-full bg-black/50 text-white text-[9px] font-extrabold transition-all">Ojek • Antar Jemput</span>
                 </div>
 
                 <div class="relative z-10 grid grid-cols-4 gap-y-4 gap-x-2 text-center">
                     <button type="button" onclick="openOrderSheet('ojek')" class="grab-icon-btn flex flex-col items-center gap-1.5">
                         <div class="w-12 h-12 rounded-2xl bg-emerald-50/95 text-emerald-600 flex items-center justify-center text-xl shadow-md border border-emerald-200"><i class="fa-solid fa-motorcycle"></i></div>
-                        <span class="text-[11px] font-extrabold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">Ojek</span>
+                        <span class="text-[11px] font-extrabold text-white drop-shadow">Ojek</span>
                     </button>
                     <button type="button" onclick="openOrderSheet('makanan')" class="grab-icon-btn flex flex-col items-center gap-1.5">
                         <div class="w-12 h-12 rounded-2xl bg-orange-50/95 text-orange-500 flex items-center justify-center text-xl shadow-md border border-orange-200"><i class="fa-solid fa-utensils"></i></div>
-                        <span class="text-[11px] font-extrabold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">Makanan</span>
+                        <span class="text-[11px] font-extrabold text-white drop-shadow">Makanan</span>
                     </button>
                     <button type="button" onclick="openOrderSheet('belanja')" class="grab-icon-btn flex flex-col items-center gap-1.5">
                         <div class="w-12 h-12 rounded-2xl bg-sky-50/95 text-sky-600 flex items-center justify-center text-xl shadow-md border border-sky-200"><i class="fa-solid fa-bag-shopping"></i></div>
-                        <span class="text-[11px] font-extrabold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">Belanja</span>
+                        <span class="text-[11px] font-extrabold text-white drop-shadow">Belanja</span>
                     </button>
                     <button type="button" onclick="openOrderSheet('laundry')" class="grab-icon-btn flex flex-col items-center gap-1.5">
                         <div class="w-12 h-12 rounded-2xl bg-purple-50/95 text-purple-600 flex items-center justify-center text-xl shadow-md border border-purple-200"><i class="fa-solid fa-shirt"></i></div>
-                        <span class="text-[11px] font-extrabold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">Laundry</span>
+                        <span class="text-[11px] font-extrabold text-white drop-shadow">Laundry</span>
                     </button>
                     <button type="button" onclick="openOrderSheet('kurir')" class="grab-icon-btn flex flex-col items-center gap-1.5">
                         <div class="w-12 h-12 rounded-2xl bg-amber-50/95 text-amber-600 flex items-center justify-center text-xl shadow-md border border-amber-200"><i class="fa-solid fa-box"></i></div>
-                        <span class="text-[11px] font-extrabold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">Express</span>
+                        <span class="text-[11px] font-extrabold text-white drop-shadow">Express</span>
                     </button>
                     <button type="button" onclick="openOrderSheet('jastip')" class="grab-icon-btn flex flex-col items-center gap-1.5">
                         <div class="w-12 h-12 rounded-2xl bg-pink-50/95 text-pink-600 flex items-center justify-center text-xl shadow-md border border-pink-200"><i class="fa-solid fa-gift"></i></div>
-                        <span class="text-[11px] font-extrabold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">Jastip</span>
+                        <span class="text-[11px] font-extrabold text-white drop-shadow">Jastip</span>
                     </button>
                     <button type="button" onclick="openOrderSheet('makanan')" class="grab-icon-btn flex flex-col items-center gap-1.5">
                         <div class="w-12 h-12 rounded-2xl bg-rose-50/95 text-rose-500 flex items-center justify-center text-xl shadow-md border border-rose-200"><i class="fa-solid fa-bowl-food"></i></div>
-                        <span class="text-[11px] font-extrabold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">Kuliner</span>
+                        <span class="text-[11px] font-extrabold text-white drop-shadow">Kuliner</span>
                     </button>
                     <button type="button" onclick="chatAdminWA('Halo Admin Ojek Banjar.Banar, saya mau tanya/pesan.')" class="grab-icon-btn flex flex-col items-center gap-1.5">
                         <div class="w-12 h-12 rounded-2xl bg-teal-50/95 text-teal-600 flex items-center justify-center text-xl shadow-md border border-teal-200"><i class="fa-brands fa-whatsapp"></i></div>
-                        <span class="text-[11px] font-extrabold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">Admin</span>
+                        <span class="text-[11px] font-extrabold text-white drop-shadow">Admin</span>
                     </button>
                 </div>
             </div>
@@ -281,7 +268,7 @@
             </div>
             <div class="min-w-0 flex-1">
                 <p class="text-[11px] font-extrabold text-slate-800 leading-tight truncate">Aplikasi Ojek Banjar.Banar</p>
-                <p class="text-[9px] text-slate-500 truncate">Lebih cepat & hemat kuota (siap GitHub)</p>
+                <p class="text-[9px] text-slate-500 truncate">Unduh APK / Rilis GitHub</p>
             </div>
             <button type="button" onclick="downloadCustomerAppHtml()" class="px-3 py-1.5 rounded-xl bg-[#0d9488] hover:bg-[#0f766e] text-white text-[10px] font-extrabold shrink-0 shadow-sm active:scale-95 transition">
                 <i class="fa-solid fa-download mr-1"></i>Unduh
@@ -543,15 +530,23 @@
         const DEFAULT_ADMIN_WA = '6281234567890';
         const ONESIGNAL_APP_ID = '28d078c4-6290-46c5-9326-f09a7ccc67b2';
         const DEFAULT_CENTER = [-3.3375, 114.5905];
+        const APK_RELEASE_URL = 'https://github.com/udiereleks-cmd/banjar.banar/releases/tag/v1.0.0';
+        const APK_RELEASE_ASSET_NAME = 'OjekBanjarBanar.apk';
+        const APK_RELEASE_DIRECT_URL = `https://github.com/udiereleks-cmd/banjar.banar/releases/download/v1.0.0/${APK_RELEASE_ASSET_NAME}`;
+        const APK_DRIVE_FILE_ID = '1dtod4LUZ29Uk3wtBGnT5Jw-jGZ040SzD';
 
-        function safeGetItem(key, fallback) {
-            try { return localStorage.getItem(key) || fallback; } catch (_) { return fallback; }
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
-        function safeSetItem(key, val) {
-            try { localStorage.setItem(key, val); } catch (_) {}
-        }
-        function safeRemoveItem(key) {
-            try { localStorage.removeItem(key); } catch (_) {}
+
+        function safeJsonParse(raw, fallback) {
+            if (Array.isArray(raw) || (raw && typeof raw === 'object')) return raw;
+            try { return JSON.parse(raw); } catch (_) { return fallback; }
         }
 
         const SERVICE_META = {
@@ -562,6 +557,7 @@
             kurir: { title: 'Express / Kirim Barang', pickupLabel: 'Alamat Pengirim / Jemput Paket', dropoffLabel: 'Alamat Penerima', guideTitle: 'Notepad Cara Isi • Express', steps: ['Isi lokasi pengirim dan alamat penerima secara jelas.', 'Sebutkan jenis barang & perkiraan ukuran di Catatan.', 'Infokan bila barang mudah pecah/perlu hati-hati.'], sample: 'Dokumen & kunci rumah, titip ke satpam.' },
             jastip: { title: 'Jastip Khusus', pickupLabel: 'Lokasi Titipan / Outlet', dropoffLabel: 'Alamat Antar Jastip', guideTitle: 'Notepad Cara Isi • Jastip Khusus', steps: ['Tulis nama tempat/outlet dan alamat pengantaran.', 'Sertakan detail barang, varian, dan opsi cadangan.', 'Gunakan upload foto agar driver mudah mengenali.'], sample: 'Beli roti cokelat 2 box, jika habis ganti keju.' }
         };
+
         let SERVICE_BGS = [
             { key: 'ojek', label: 'Ojek • Antar Jemput', img: 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=900&q=80' },
             { key: 'makanan', label: 'Makanan & Kuliner', img: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80' },
@@ -570,126 +566,54 @@
             { key: 'kurir', label: 'Express • Kirim Barang', img: 'https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=900&q=80' },
             { key: 'jastip', label: 'Jastip Khusus', img: 'https://images.unsplash.com/photo-1513885535751-8b9238bd345a?auto=format&fit=crop&w=900&q=80' }
         ];
-        try {
-            const cachedBgs = JSON.parse(safeGetItem('obb_cust_service_bgs', 'null'));
-            if (Array.isArray(cachedBgs) && cachedBgs.length > 0) SERVICE_BGS = cachedBgs;
-        } catch (_) {}
+        const cachedBgs = safeJsonParse(localStorage.getItem('obb_cust_service_bgs') || 'null', null);
+        if (Array.isArray(cachedBgs) && cachedBgs.length > 0) SERVICE_BGS = cachedBgs;
         let svcBgIdx = 0, svcBgFront = 1;
 
         function initOneSignal() {
             try {
                 if (!ONESIGNAL_APP_ID || ONESIGNAL_APP_ID.includes('GANTI_')) return;
-
-                // Mode APK (Capacitor + plugin native OneSignal)
-                if (window.plugins && window.plugins.OneSignal) {
-                    window.plugins.OneSignal.initialize(ONESIGNAL_APP_ID);
-                    if (window.plugins.OneSignal.Notifications && typeof window.plugins.OneSignal.Notifications.requestPermission === 'function') {
-                        window.plugins.OneSignal.Notifications.requestPermission(true);
+                const setupNative = () => {
+                    const osNative = window.OneSignal || (window.plugins && window.plugins.OneSignal);
+                    if (!osNative) return false;
+                    if (typeof osNative.initialize === 'function') osNative.initialize(ONESIGNAL_APP_ID);
+                    if (osNative.Notifications && typeof osNative.Notifications.requestPermission === 'function') {
+                        osNative.Notifications.requestPermission(true);
                     }
-                    return;
+                    return true;
+                };
+                if (!setupNative()) {
+                    document.addEventListener('deviceready', setupNative, { once: true });
                 }
-
-                // Mode Web (GitHub Pages / HTTPS) — muat SDK secara dinamis agar preview tidak error
-                if (window.location.protocol === 'https:' && !window.__oneSignalWebLoaded) {
-                    window.__oneSignalWebLoaded = true;
-                    window.__osStatus = 'memuat_sdk';
-                    window.__osError = '';
+                // Fallback Web SDK jika dibuka di browser HTTPS
+                if (window.location.protocol.startsWith('http') && !window.Capacitor) {
                     window.OneSignalDeferred = window.OneSignalDeferred || [];
                     window.OneSignalDeferred.push(async function(OneSignal) {
-                        try {
-                            window.__osStatus = 'init';
-                            await OneSignal.init({
-                                appId: ONESIGNAL_APP_ID,
-                                serviceWorkerPath: '/banjar.banar/OneSignalSDKWorker.js',
-                                serviceWorkerUpdaterPath: '/banjar.banar/OneSignalSDKWorker.js',
-                                serviceWorkerParam: { scope: '/banjar.banar/' },
-                                notifyButton: { enable: true }
-                            });
-                            window.__osStatus = 'siap';
-                            window.__osInstance = OneSignal;
-                            // Munculkan pop-up izin otomatis setelah halaman siap
-                            if (OneSignal.Slidedown && typeof OneSignal.Slidedown.promptPush === 'function') {
-                                OneSignal.Slidedown.promptPush();
-                            }
-                        } catch (err) {
-                            window.__osStatus = 'error';
-                            window.__osError = err && err.message ? err.message : String(err);
-                            console.warn('OneSignal init:', err);
-                        }
+                        if (window.__obbOneSignalWebInit) return;
+                        window.__obbOneSignalWebInit = true;
+                        await OneSignal.init({ appId: ONESIGNAL_APP_ID, allowLocalhostAsSecureOrigin: true });
                     });
-                    const s = document.createElement('script');
-                    s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';
-                    s.defer = true;
-                    s.onerror = function() {
-                        window.__osStatus = 'gagal_load_cdn';
-                        window.__osError = 'Script OneSignalSDK.page.js gagal dimuat (diblokir AdBlock/jaringan).';
-                    };
-                    document.head.appendChild(s);
                 }
+                syncOneSignalCustomerTag();
             } catch (_) {}
         }
 
-        function triggerNotificationPrompt() {
+        function syncOneSignalCustomerTag() {
             try {
-                // Mode APK
-                if (window.plugins && window.plugins.OneSignal && window.plugins.OneSignal.Notifications) {
-                    window.plugins.OneSignal.Notifications.requestPermission(true);
-                    showToast('Meminta izin notifikasi aplikasi...', 'info');
-                    return;
+                const waKey = normalizeWaKey(userProfile.phone || document.getElementById('cust-phone')?.value || '');
+                if (!waKey) return;
+                const osNative = window.OneSignal || (window.plugins && window.plugins.OneSignal);
+                if (osNative) {
+                    if (typeof osNative.login === 'function') osNative.login(waKey);
+                    if (osNative.User && typeof osNative.User.addTag === 'function') osNative.User.addTag('customer_wa', waKey);
                 }
-                // Jika init OneSignal sebelumnya sudah error, langsung tampilkan errornya
-                if (window.__osStatus === 'error' || window.__osStatus === 'gagal_load_cdn') {
-                    showToast('Error: ' + (window.__osError || window.__osStatus), 'error');
-                    return;
-                }
-                // Jika sudah siap (instance tersimpan), langsung jalankan tanpa antre
-                const runWithInstance = async (OneSignal) => {
-                    try {
-                        const perm = OneSignal.Notifications ? OneSignal.Notifications.permission : false;
-                        const subId = OneSignal.User && OneSignal.User.PushSubscription ? OneSignal.User.PushSubscription.id : null;
-                        if (perm && subId) {
-                            showToast('Aktif! ID: ' + String(subId).slice(0, 8) + '...', 'success');
-                            return;
-                        }
-                        if (OneSignal.Notifications && typeof OneSignal.Notifications.requestPermission === 'function') {
-                            await OneSignal.Notifications.requestPermission();
-                        } else if (OneSignal.Slidedown && typeof OneSignal.Slidedown.promptPush === 'function') {
-                            await OneSignal.Slidedown.promptPush({ force: true });
-                        }
-                        const newSubId = OneSignal.User && OneSignal.User.PushSubscription ? OneSignal.User.PushSubscription.id : null;
-                        if (newSubId) {
-                            showToast('Berhasil daftar! ID: ' + String(newSubId).slice(0, 8) + '...', 'success');
-                        } else {
-                            showToast('Izin Browser: ' + (window.Notification ? Notification.permission : 'tidak didukung') + ' • Belum dapat ID', 'error');
-                        }
-                    } catch (err) {
-                        showToast('Error OneSignal: ' + (err && err.message ? err.message : err), 'error');
-                    }
-                };
-                if (window.__osInstance) {
-                    runWithInstance(window.__osInstance);
-                    return;
-                }
-                // Mode Web (GitHub Pages) dengan timeout 4 detik agar tidak macet
                 if (window.OneSignalDeferred) {
-                    showToast('Menghubungi OneSignal (' + (window.__osStatus || 'menunggu') + ')...', 'info');
-                    let done = false;
-                    const timer = setTimeout(() => {
-                        if (!done) {
-                            showToast('Timeout! Status: ' + (window.__osStatus || 'init') + (window.__osError ? ' • ' + window.__osError : ''), 'error');
-                        }
-                    }, 4000);
                     window.OneSignalDeferred.push(async function(OneSignal) {
-                        done = true;
-                        clearTimeout(timer);
-                        await runWithInstance(OneSignal);
+                        if (typeof OneSignal.login === 'function') await OneSignal.login(waKey);
+                        if (OneSignal.User && typeof OneSignal.User.addTag === 'function') OneSignal.User.addTag('customer_wa', waKey);
                     });
-                } else {
-                    showToast('SDK belum termuat. Protokol: ' + window.location.protocol, 'error');
                 }
-            } catch (e) {
-                showToast('Gagal: ' + (e && e.message ? e.message : e), 'error');
-            }
+            } catch (_) {}
         }
 
         function compressImageFile(file, maxWidth = 800, quality = 0.65) {
@@ -719,7 +643,7 @@
             const banner = document.getElementById('floating-download-banner');
             const minibar = document.getElementById('active-order-minibar');
             if (!banner) return;
-            const dismissed = safeGetItem('obb_dl_banner_dismissed', 'false') === 'true';
+            const dismissed = localStorage.getItem('obb_dl_banner_dismissed') === 'true';
             banner.classList.toggle('hidden', dismissed);
             banner.classList.toggle('flex', !dismissed);
             if (!dismissed) {
@@ -728,26 +652,30 @@
             }
         }
         function dismissFloatingDownloadBanner() {
-            safeSetItem('obb_dl_banner_dismissed', 'true');
+            localStorage.setItem('obb_dl_banner_dismissed', 'true');
             syncFloatingDownloadBannerPosition();
         }
         function showFloatingDownloadBanner() {
-            safeRemoveItem('obb_dl_banner_dismissed');
+            localStorage.removeItem('obb_dl_banner_dismissed');
             syncFloatingDownloadBannerPosition();
             showToast('Banner download ditampilkan kembali!', 'info');
         }
         function downloadCustomerAppHtml() {
+            const driveDirect = APK_DRIVE_FILE_ID
+                ? 'https://drive.google.com/uc?export=download&id=' + encodeURIComponent(APK_DRIVE_FILE_ID) + '&confirm=t'
+                : '';
+            const primaryTarget = APK_RELEASE_DIRECT_URL || driveDirect || APK_RELEASE_URL;
             try {
-                const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-                const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-                const a = document.createElement('a');
-                a.href = URL.createObjectURL(blob);
-                a.download = 'index.html';
-                a.click();
-                setTimeout(() => URL.revokeObjectURL(a.href), 1500);
-                showToast('File index.html siap di-upload ke GitHub!', 'success');
+                const link = document.createElement('a');
+                link.href = primaryTarget;
+                link.download = APK_RELEASE_ASSET_NAME;
+                link.rel = 'noopener noreferrer';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showToast('Mengunduh APK dari GitHub Releases...', 'info');
             } catch (_) {
-                showToast('Gagal mengunduh file HTML.', 'error');
+                window.location.href = APK_RELEASE_URL;
             }
         }
 
@@ -759,23 +687,22 @@
                 if (!el1 || !el2) return;
                 svcBgIdx = (svcBgIdx + 1) % SERVICE_BGS.length;
                 const next = SERVICE_BGS[svcBgIdx];
-                if (svcBgFront === 1) { el2.style.backgroundImage = `url('${next.img}')`; el2.style.opacity = '1'; el1.style.opacity = '0'; svcBgFront = 2; }
-                else { el1.style.backgroundImage = `url('${next.img}')`; el1.style.opacity = '1'; el2.style.opacity = '0'; svcBgFront = 1; }
+                if (svcBgFront === 1) { el2.style.backgroundImage = `url('${encodeURI(next.img)}')`; el2.style.opacity = '1'; el1.style.opacity = '0'; svcBgFront = 2; }
+                else { el1.style.backgroundImage = `url('${encodeURI(next.img)}')`; el1.style.opacity = '1'; el2.style.opacity = '0'; svcBgFront = 1; }
                 if (badge) badge.textContent = next.label;
             }, 4000);
         }
 
         let config = { apiUrl: DEFAULT_API_URL, adminWa: DEFAULT_ADMIN_WA, qrisName: 'OJEK BANJAR.BANAR', qrisUrl: '', announcement: '', opStatus: 'buka', opMessage: '', rateBase: 6000, rateKm: 2000, driversList: [] };
-        try {
-            const cachedDrivers = JSON.parse(safeGetItem('obb_cust_drivers', '[]'));
-            if (Array.isArray(cachedDrivers) && cachedDrivers.length) config.driversList = cachedDrivers;
-        } catch (_) {}
-        let userProfile = { name: '', phone: '', address: '' };
-        try { userProfile = JSON.parse(safeGetItem('obb_user_profile', '{"name":"","phone":"","address":""}')); } catch (_) {}
-        let myOrders = [];
-        try { myOrders = JSON.parse(safeGetItem('obb_my_orders', '[]')); } catch (_) {}
+        const cachedDrivers = safeJsonParse(localStorage.getItem('obb_cust_drivers') || '[]', []);
+        if (Array.isArray(cachedDrivers) && cachedDrivers.length) config.driversList = cachedDrivers;
+
+        let userProfile = safeJsonParse(localStorage.getItem('obb_user_profile') || '{}', { name: '', phone: '', address: '', landmark: '' });
+        let myOrders = safeJsonParse(localStorage.getItem('obb_my_orders') || '[]', []);
+        if (!Array.isArray(myOrders)) myOrders = [];
+
         let currentService = 'ojek', currentSlide = 0, selectedPayMethod = 'QRIS', tempOrderPhoto = '';
-        let pickupCoords = null, dropoffCoords = null, mapPickerMode = 'pickup', leafletMap = null, leafletMarker = null, pickerOtherLayer = null, tempPickedLatLng = null;
+        let pickupCoords = null, dropoffCoords = null, mapPickerMode = 'pickup', leafletMap = null, leafletMarker = null, tempPickedLatLng = null;
 
         let promoPaused = false, warungPaused = false, promoResumeTimer = null, warungResumeTimer = null;
         function pausePromoAuto() { promoPaused = true; if (promoResumeTimer) clearTimeout(promoResumeTimer); }
@@ -823,167 +750,89 @@
             const listEl = document.getElementById('warung-info-list');
             if (!listEl || !Array.isArray(items) || !items.length) return;
             listEl.innerHTML = items.map((p, i) => {
-                const safeName = String(p.name || 'Warung').replace(/'/g, "\\'");
-                const badge = p.badge || p.rating || '★ 4.7';
-                const sub = p.area || p.type || 'Mitra Lokal';
-                const img = p.img || WARUNG_IMAGES[i % WARUNG_IMAGES.length];
-                const lat = p.lat ?? DEFAULT_CENTER[0];
-                const lng = p.lng ?? DEFAULT_CENTER[1];
-                return `<div onclick="openOrderSheet('makanan', 'Titip beli di ${safeName}', '${safeName}', ${lat}, ${lng})" class="min-w-[170px] bg-white rounded-2xl overflow-hidden grab-shadow border border-slate-100 cursor-pointer shrink-0 active:scale-[0.98] transition">
+                const rawName = String(p.name || 'Warung');
+                const safeNameAttr = escapeHtml(rawName);
+                const safeNameJs = rawName.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                const badge = escapeHtml(p.badge || p.rating || '★ 4.7');
+                const sub = escapeHtml(p.area || p.type || 'Mitra Lokal');
+                const img = encodeURI(p.img || WARUNG_IMAGES[i % WARUNG_IMAGES.length]);
+                const lat = Number(p.lat ?? DEFAULT_CENTER[0]);
+                const lng = Number(p.lng ?? DEFAULT_CENTER[1]);
+                return `<div onclick="openOrderSheet('makanan', 'Titip beli di ${safeNameJs}', '${safeNameJs}', ${lat}, ${lng})" class="min-w-[170px] bg-white rounded-2xl overflow-hidden grab-shadow border border-slate-100 cursor-pointer shrink-0 active:scale-[0.98] transition">
                     <div class="relative h-24">
-                        <img src="${img}" alt="${safeName}" class="w-full h-full object-cover">
+                        <img src="${img}" alt="${safeNameAttr}" class="w-full h-full object-cover">
                         <span class="absolute top-2 left-2 bg-white/95 text-slate-800 text-[9px] font-extrabold px-1.5 py-0.5 rounded-md shadow">${badge}</span>
                     </div>
                     <div class="p-2.5">
-                        <p class="text-xs font-extrabold text-slate-800 truncate">${p.name}</p>
+                        <p class="text-xs font-extrabold text-slate-800 truncate">${safeNameAttr}</p>
                         <p class="text-[10px] text-slate-500 truncate mt-0.5">${sub}</p>
                         <div class="flex items-center justify-between mt-2">
                             <span class="text-[10px] font-extrabold text-[#0d9488]">Titip Beli</span>
-                            <button type="button" onclick="openWarungMap(${lat}, ${lng}, '${safeName}', event)" class="text-[9px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">Maps</button>
+                            <button type="button" onclick="openWarungMap(${lat}, ${lng}, '${safeNameJs}', event)" class="text-[9px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">Maps</button>
                         </div>
                     </div>
                 </div>`;
             }).join('');
         }
 
-        function setGpsPermBadge(stateText) {
-            const lbl = document.getElementById('gps-perm-label');
-            if (lbl) lbl.textContent = stateText;
-        }
-        function openGpsHelpModal(reasonText) {
-            const r = document.getElementById('gps-help-reason');
-            if (r && reasonText) r.textContent = reasonText;
-            const m = document.getElementById('gps-help-modal');
-            if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
-        }
-        function closeGpsHelpModal() {
-            const m = document.getElementById('gps-help-modal');
-            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
-        }
+        function setGpsPermBadge(stateText) { const lbl = document.getElementById('gps-perm-label'); if (lbl) lbl.textContent = stateText; }
+        function openGpsHelpModal(reasonText) { const r = document.getElementById('gps-help-reason'); if (r && reasonText) r.textContent = reasonText; const m = document.getElementById('gps-help-modal'); if (m) { m.classList.remove('hidden'); m.classList.add('flex'); } }
+        function closeGpsHelpModal() { const m = document.getElementById('gps-help-modal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
         function openInExternalBrowser() {
             const url = window.location.href;
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(url).catch(() => {});
-            }
-            if (window.location.protocol === 'file:') {
-                showToast('File lokal (file://) tidak bisa dibuka langsung oleh browser eksternal. Upload ke GitHub Pages (https://) lalu salin link-nya.', 'error');
-                return;
-            }
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).catch(() => {});
+            if (window.location.protocol === 'file:') { showToast('Upload ke GitHub Pages (https://) lalu buka di Chrome.', 'error'); return; }
             if (/android/i.test(navigator.userAgent) && window.location.protocol === 'https:') {
-                const intentUrl = 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end';
-                window.location.href = intentUrl;
-                setTimeout(() => showToast('Link disalin. Jika tidak terbuka, tempel di Chrome.', 'info'), 900);
+                window.location.href = 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end';
                 return;
             }
-            const win = window.open(url, '_blank', 'noopener,noreferrer');
-            if (!win) {
-                showToast('Link disalin ke clipboard. Tempel di Chrome atau Safari.', 'info');
-            }
+            window.open(url, '_blank', 'noopener,noreferrer');
         }
         function requestLocationPermission(showModalOnError = true) {
-            if (!navigator.geolocation) {
-                setGpsPermBadge('GPS Off');
-                if (showModalOnError) openGpsHelpModal('Browser ini tidak mendukung GPS.');
-                return;
-            }
-            const finishRequest = (isDenied) => {
-                if (isDenied) {
-                    setGpsPermBadge('Blokir');
-                    const msg = 'Izin lokasi diblokir di browser. Buka ikon gembok/pengaturan situs lalu izinkan Lokasi.';
+            if (!navigator.geolocation) { setGpsPermBadge('GPS Off'); if (showModalOnError) openGpsHelpModal('Browser ini tidak mendukung GPS.'); return; }
+            setGpsPermBadge('Minta...');
+            navigator.geolocation.getCurrentPosition(
+                () => { setGpsPermBadge('GPS Aktif'); showToast('Izin lokasi aktif!', 'success'); loadNearbyWarungByGPS(true); },
+                err => {
+                    const denied = err && err.code === 1;
+                    setGpsPermBadge(denied ? 'Blokir' : 'Izin Lokasi');
+                    const msg = denied ? 'Izin lokasi diblokir di browser.' : 'Sinyal GPS belum terbaca.';
                     showToast(msg, 'error');
                     if (showModalOnError) openGpsHelpModal(msg);
-                    return;
-                }
-                setGpsPermBadge('Minta...');
-                navigator.geolocation.getCurrentPosition(
-                    () => {
-                        setGpsPermBadge('GPS Aktif');
-                        showToast('Izin lokasi aktif! Memperbarui warung terdekat...', 'success');
-                        loadNearbyWarungByGPS(true);
-                    },
-                    err => {
-                        const denied = err && err.code === 1;
-                        setGpsPermBadge(denied ? 'Blokir' : 'Izin Lokasi');
-                        const msg = denied
-                            ? 'Izin lokasi diblokir di browser. Aktifkan lewat ikon gembok/pengaturan situs.'
-                            : 'Sinyal GPS belum terbaca. Pastikan GPS HP aktif lalu coba lagi.';
-                        showToast(msg, 'error');
-                        if (showModalOnError) openGpsHelpModal(msg);
-                    },
-                    { enableHighAccuracy: true, timeout: 10000 }
-                );
-            };
-            if (navigator.permissions && navigator.permissions.query) {
-                navigator.permissions.query({ name: 'geolocation' })
-                    .then(st => finishRequest(st.state === 'denied'))
-                    .catch(() => finishRequest(false));
-            } else {
-                finishRequest(false);
-            }
+                },
+                { enableHighAccuracy: true, timeout: 10000 }
+            );
         }
         function refreshGpsPermissionBadge() {
             if (!navigator.permissions || !navigator.permissions.query) return;
             navigator.permissions.query({ name: 'geolocation' }).then(st => {
-                if (st.state === 'granted') setGpsPermBadge('GPS Aktif');
-                else if (st.state === 'denied') setGpsPermBadge('Blokir');
-                else setGpsPermBadge('Izin Lokasi');
-                st.onchange = () => refreshGpsPermissionBadge();
+                setGpsPermBadge(st.state === 'granted' ? 'GPS Aktif' : st.state === 'denied' ? 'Blokir' : 'Izin Lokasi');
             }).catch(() => {});
         }
-
         function loadNearbyWarungByGPS(showNotify = false) {
             const labelEl = document.getElementById('warung-gps-label');
             renderWarungCards(FALLBACK_WARUNG);
             if (!navigator.geolocation) return;
-            if (labelEl) labelEl.textContent = 'Mencari...';
             navigator.geolocation.getCurrentPosition(async pos => {
                 setGpsPermBadge('GPS Aktif');
                 try {
                     const lat = pos.coords.latitude, lng = pos.coords.longitude;
                     const query = `[out:json][timeout:10];(node["amenity"~"restaurant|cafe|fast_food|food_court"](around:2500,${lat},${lng}););out body 8;`;
                     const res = await fetch('https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(query));
+                    if (!res.ok) return;
                     const data = await res.json();
                     const found = (data?.elements || []).filter(e => e.tags?.name).slice(0, 6).map((e, i) => {
                         const dist = calcDistKm(lat, lng, e.lat, e.lon);
                         return { name: e.tags.name, area: `${dist < 1 ? Math.round(dist * 1000) + ' m' : dist.toFixed(1) + ' km'} • Sekitar Anda`, rating: 'GPS', lat: e.lat, lng: e.lon, img: WARUNG_IMAGES[i % WARUNG_IMAGES.length] };
                     });
-                    if (found.length) {
-                        renderWarungCards(found);
-                        if (labelEl) labelEl.textContent = 'GPS Aktif';
-                        if (showNotify) showToast(`Ditemukan ${found.length} warung di sekitar Anda!`, 'success');
-                    } else if (labelEl) labelEl.textContent = 'Rekomendasi';
-                } catch (_) { if (labelEl) labelEl.textContent = 'Rekomendasi'; }
-            }, () => { if (labelEl) labelEl.textContent = 'Rekomendasi'; }, { enableHighAccuracy: true, timeout: 10000 });
+                    if (found.length) { renderWarungCards(found); if (labelEl) labelEl.textContent = 'GPS Aktif'; if (showNotify) showToast(`Ditemukan ${found.length} warung terdekat!`, 'success'); }
+                } catch (_) {}
+            }, () => {}, { enableHighAccuracy: true, timeout: 10000 });
         }
 
         function formatWaNumber(num) { let c = String(num || '').replace(/\D/g, ''); if (!c) return DEFAULT_ADMIN_WA; if (c.startsWith('0')) c = '62' + c.slice(1); else if (c.startsWith('8')) c = '62' + c; return c; }
         function formatRp(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); }
         function showToast(msg, type = 'info') { const box = document.getElementById('toast-box'); if (!box) return; const el = document.createElement('div'); el.className = `px-3.5 py-2.5 rounded-2xl text-xs font-bold shadow-xl fade-in ${type === 'error' ? 'bg-red-600 text-white' : type === 'success' ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-white'}`; el.textContent = msg; box.appendChild(el); setTimeout(() => el.remove(), 3000); }
-        function playCustChatSound() {
-            try {
-                const ctx = new (window.AudioContext || window.webkitAudioContext)();
-                const osc = ctx.createOscillator(), gain = ctx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(660, ctx.currentTime);
-                osc.frequency.setValueAtTime(880, ctx.currentTime + 0.12);
-                gain.gain.setValueAtTime(0.18, ctx.currentTime);
-                osc.connect(gain); gain.connect(ctx.destination);
-                osc.start(); osc.stop(ctx.currentTime + 0.28);
-            } catch (_) {}
-        }
-        function showCustChatBanner(orderId, title, preview) {
-            const box = document.getElementById('toast-box');
-            if (!box) return;
-            const el = document.createElement('button');
-            el.type = 'button';
-            el.className = 'pointer-events-auto w-full bg-[#0f766e] text-white px-4 py-3 rounded-2xl shadow-2xl border-2 border-white/60 text-left flex items-center gap-3 fade-in active:scale-95 transition';
-            el.innerHTML = `<div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0"><i class="fa-solid fa-comment-dots text-amber-300"></i></div><div class="min-w-0 flex-1"><p class="text-[11px] font-extrabold truncate">${title}</p><p class="text-[10px] text-teal-100 truncate">${preview}</p></div><span class="px-2.5 py-1 rounded-full bg-white text-[#0f766e] font-extrabold text-[10px] shrink-0">Buka</span>`;
-            el.onclick = () => { el.remove(); openCustChat(orderId); };
-            box.appendChild(el);
-            setTimeout(() => el.remove(), 7000);
-        }
-        let lastCustChatCounts = {};
-        let hasCustSyncedOnce = false;
         function goSlide(n) { const total = Math.max(1, document.getElementById('promo-slides')?.children.length || 3); currentSlide = (n + total) % total; document.getElementById('promo-slides').style.transform = `translateX(-${currentSlide * 100}%)`; const dots = document.getElementById('promo-dots'); if (dots) [...dots.children].forEach((d, i) => d.className = i === currentSlide ? 'w-4 h-1.5 rounded-full bg-[#0d9488] transition-all' : 'w-1.5 h-1.5 rounded-full bg-slate-300 transition-all'); }
         function nextSlide() { goSlide(currentSlide + 1); }
         function prevSlide() { goSlide(currentSlide - 1); }
@@ -992,191 +841,154 @@
             if (!Array.isArray(slides) || !slides.length) return;
             const sig = JSON.stringify(slides.map(s => [s.title || '', s.image || ''])); if (sig === lastBannerSignature) return; lastBannerSignature = sig;
             const track = document.getElementById('promo-slides'), dots = document.getElementById('promo-dots'); if (!track || !dots) return;
-            track.innerHTML = slides.map(s => `<div class="min-w-full h-full relative flex items-end p-3 text-white overflow-hidden"><img src="${s.image}" class="absolute inset-0 w-full h-full object-cover"><div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/20 to-transparent"></div><div class="relative z-10"><span class="px-2 py-0.5 rounded-full bg-amber-300 text-slate-900 text-[9px] font-extrabold uppercase">Info Admin</span><h2 class="text-xs font-extrabold mt-1 drop-shadow">${s.title || 'Info'}</h2></div></div>`).join('');
+            track.innerHTML = slides.map(s => `<div class="min-w-full h-full relative flex items-end p-3 text-white overflow-hidden"><img src="${encodeURI(s.image || '')}" class="absolute inset-0 w-full h-full object-cover"><div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/20 to-transparent"></div><div class="relative z-10"><span class="px-2 py-0.5 rounded-full bg-amber-300 text-slate-900 text-[9px] font-extrabold uppercase">Info Admin</span><h2 class="text-xs font-extrabold mt-1 drop-shadow">${escapeHtml(s.title || 'Info')}</h2></div></div>`).join('');
             dots.innerHTML = slides.map((_, i) => `<button type="button" onclick="goSlide(${i})" class="${i === 0 ? 'w-4 bg-[#0d9488]' : 'w-1.5 bg-slate-300'} h-1.5 rounded-full transition-all"></button>`).join('');
             currentSlide = 0; track.style.transform = 'translateX(0%)';
         }
-        function applyUserProfileToUI() { document.getElementById('greeting-text').textContent = userProfile.name ? `Halo, ${userProfile.name}!` : 'Mau ke mana hari ini?'; document.getElementById('header-address').innerHTML = userProfile.address ? `<i class="fa-solid fa-location-dot mr-1 text-amber-300"></i> ${userProfile.address}` : `<i class="fa-solid fa-location-dot mr-1 text-amber-300"></i> Ketuk profil untuk simpan alamat`; document.getElementById('card-my-address').textContent = userProfile.address || 'Belum diatur'; }
-        function openProfileModal() { document.getElementById('prof-name').value = userProfile.name || ''; document.getElementById('prof-phone').value = userProfile.phone || ''; document.getElementById('prof-address').value = userProfile.address || ''; const lm = document.getElementById('prof-landmark'); if (lm) lm.value = userProfile.landmark || ''; document.getElementById('profile-modal').classList.remove('hidden'); document.getElementById('profile-modal').classList.add('flex'); }
+        function applyUserProfileToUI() {
+            document.getElementById('greeting-text').textContent = userProfile.name ? `Halo, ${userProfile.name}!` : 'Mau ke mana hari ini?';
+            document.getElementById('header-address').innerHTML = userProfile.address
+                ? `<i class="fa-solid fa-location-dot mr-1 text-amber-300"></i> ${escapeHtml(userProfile.address)}`
+                : `<i class="fa-solid fa-location-dot mr-1 text-amber-300"></i> Ketuk profil untuk simpan alamat`;
+            document.getElementById('card-my-address').textContent = userProfile.address || 'Belum diatur';
+        }
+        function openProfileModal() {
+            document.getElementById('prof-name').value = userProfile.name || '';
+            document.getElementById('prof-phone').value = userProfile.phone || '';
+            document.getElementById('prof-address').value = userProfile.address || '';
+            const lm = document.getElementById('prof-landmark'); if (lm) lm.value = userProfile.landmark || '';
+            document.getElementById('profile-modal').classList.remove('hidden'); document.getElementById('profile-modal').classList.add('flex');
+        }
         function closeProfileModal() { document.getElementById('profile-modal').classList.add('hidden'); document.getElementById('profile-modal').classList.remove('flex'); }
-        function saveUserProfile() { userProfile = { name: document.getElementById('prof-name').value.trim(), phone: document.getElementById('prof-phone').value.trim(), address: document.getElementById('prof-address').value.trim(), landmark: (document.getElementById('prof-landmark')?.value || '').trim() }; safeSetItem('obb_user_profile', JSON.stringify(userProfile)); applyUserProfileToUI(); closeProfileModal(); showToast('Profil disimpan!', 'success'); }
+        function saveUserProfile() {
+            userProfile = {
+                name: document.getElementById('prof-name').value.trim(),
+                phone: document.getElementById('prof-phone').value.trim(),
+                address: document.getElementById('prof-address').value.trim(),
+                landmark: (document.getElementById('prof-landmark')?.value || '').trim()
+            };
+            localStorage.setItem('obb_user_profile', JSON.stringify(userProfile));
+            applyUserProfileToUI();
+            syncOneSignalCustomerTag();
+            closeProfileModal();
+            showToast('Profil disimpan!', 'success');
+        }
         function switchBottomTab(tab) { ['home','pay','activity','inbox'].forEach(t => { document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab); document.getElementById(`bnav-${t}`).className = t === tab ? 'relative flex flex-col items-center gap-0.5 text-[#0d9488] font-extrabold w-1/4' : 'relative flex flex-col items-center gap-0.5 text-slate-400 font-semibold w-1/4'; }); if (tab === 'activity') renderActivityList(); }
         function chatAdminWA(msg) { window.open(`https://wa.me/${formatWaNumber(config.adminWa)}?text=${encodeURIComponent(msg)}`, '_blank'); }
-
-        function findDriverForOrder(o) {
-            if (!o) return null;
-            const list = Array.isArray(config.driversList) ? config.driversList : [];
-            return list.find(d => (o.driverId && d.id === o.driverId) || (o.driverName && d.name === o.driverName)) || null;
-        }
-        function chatDriverWA(orderId) {
-            const o = myOrders.find(x => x.id === orderId);
-            if (!o) { showToast('Pesanan tidak ditemukan.', 'error'); return; }
-            const drv = findDriverForOrder(o);
-            const drvPhone = drv?.phone || o.driverPhone || '';
-            const msg = `Halo ${o.driverName || 'Driver Ojek Banjar.Banar'}, saya ${o.customerName || 'Pelanggan'} terkait pesanan *${o.id}* (${o.pickup || '-'} → ${o.dropoff || '-'}). Mau diskusi harga/detail pesanan ya.`;
-            if (!drvPhone) {
-                showToast('No. WA Driver belum tersedia, diarahkan ke Admin.', 'info');
-                chatAdminWA(`Halo Admin, saya ${o.customerName || 'Pelanggan'} (${o.id}) ingin terhubung ke WA driver ${o.driverName || ''}.`);
-                return;
-            }
-            window.open(`https://wa.me/${formatWaNumber(drvPhone)}?text=${encodeURIComponent(msg)}`, '_blank');
-        }
-
+        function findDriverForOrder(o) { if (!o) return null; const list = Array.isArray(config.driversList) ? config.driversList : []; return list.find(d => (o.driverId && d.id === o.driverId) || (o.driverName && d.name === o.driverName)) || null; }
+        function chatDriverWA(orderId) { const o = myOrders.find(x => x.id === orderId); if (!o) return; const drv = findDriverForOrder(o); const drvPhone = drv?.phone || o.driverPhone || ''; if (!drvPhone) { chatAdminWA(`Halo Admin, saya ${o.customerName || 'Pelanggan'} (${o.id}) ingin terhubung ke WA driver.`); return; } window.open(`https://wa.me/${formatWaNumber(drvPhone)}?text=${encodeURIComponent(`Halo ${o.driverName || 'Driver'}, saya terkait pesanan *${o.id}*.`)}`, '_blank'); }
         function openWarungMap(lat, lng, label, event) { if (event) event.stopPropagation(); window.open(`https://www.google.com/maps/search/?api=1&query=${lat},${lng}(${encodeURIComponent(label || '')})`, '_blank'); }
         function openGoogleMapsRoute(p1, p2) { if (!p1 || !p2) return; window.open(`https://www.google.com/maps/dir/?api=1&origin=${p1.lat},${p1.lng}&destination=${p2.lat},${p2.lng}`, '_blank'); }
         function quickSearchOrder() { openOrderSheet('makanan', document.getElementById('quick-search-input').value.trim()); }
-        function renderGuideNotepad(service) {
-            const meta = SERVICE_META[service] || SERVICE_META.ojek;
-            document.getElementById('guide-notepad-title').textContent = meta.guideTitle || 'Notepad Cara Isi';
-            document.getElementById('guide-notepad-steps').innerHTML = (meta.steps || []).map(s => `<li>${s}</li>`).join('');
-            document.getElementById('guide-notepad-sample').textContent = `Contoh: ${meta.sample || ''}`;
-        }
+        function renderGuideNotepad(service) { const meta = SERVICE_META[service] || SERVICE_META.ojek; document.getElementById('guide-notepad-title').textContent = meta.guideTitle; document.getElementById('guide-notepad-steps').innerHTML = meta.steps.map(s => `<li>${escapeHtml(s)}</li>`).join(''); document.getElementById('guide-notepad-sample').textContent = `Contoh: ${meta.sample}`; }
         function toggleGuideNotepad(forceState) { const pad = document.getElementById('service-guide-notepad'); if (!pad) return; const nextOpen = typeof forceState === 'boolean' ? forceState : pad.classList.contains('hidden'); pad.classList.toggle('hidden', !nextOpen); }
-        function applyGuideSampleToNotes() { const meta = SERVICE_META[currentService] || SERVICE_META.ojek; const notesEl = document.getElementById('cust-notes'); if (notesEl && meta.sample) { notesEl.value = meta.sample; showToast('Contoh catatan diisi ke form!', 'success'); } }
+        function applyGuideSampleToNotes() { const meta = SERVICE_META[currentService] || SERVICE_META.ojek; document.getElementById('cust-notes').value = meta.sample; showToast('Contoh catatan diisi!', 'success'); }
         function openOrderSheet(service, prefillNotes = '', prefillPickup = '', lat = null, lng = null) {
             currentService = SERVICE_META[service] ? service : 'ojek';
             const meta = SERVICE_META[currentService];
             document.getElementById('sheet-title').textContent = meta.title;
-            document.getElementById('label-pickup').textContent = meta.pickupLabel || 'Lokasi Jemput / Warung';
-            document.getElementById('label-dropoff').textContent = meta.dropoffLabel || 'Alamat Antar Tujuan';
+            document.getElementById('label-pickup').textContent = meta.pickupLabel;
+            document.getElementById('label-dropoff').textContent = meta.dropoffLabel;
             renderGuideNotepad(currentService); toggleGuideNotepad(true);
-            document.getElementById('cust-name').value = userProfile.name || ''; document.getElementById('cust-phone').value = userProfile.phone || '';
-            document.getElementById('cust-dropoff').value = userProfile.address || ''; document.getElementById('cust-notes').value = prefillNotes || ''; document.getElementById('cust-pickup').value = prefillPickup || '';
-            const lmEl = document.getElementById('cust-landmark'); if (lmEl) lmEl.value = userProfile.landmark || '';
+            document.getElementById('cust-name').value = userProfile.name || '';
+            document.getElementById('cust-phone').value = userProfile.phone || '';
+            document.getElementById('cust-dropoff').value = userProfile.address || '';
+            document.getElementById('cust-landmark').value = userProfile.landmark || '';
+            document.getElementById('cust-notes').value = prefillNotes || '';
+            document.getElementById('cust-pickup').value = prefillPickup || '';
             pickupCoords = (lat !== null && lng !== null) ? { lat, lng } : null;
-            const pCoordEl = document.getElementById('pickup-coord-text');
-            if (pCoordEl) {
-                pCoordEl.innerHTML = pickupCoords ? `<i class="fa-solid fa-check-circle text-emerald-500 mr-1"></i>Koordinat: <b class="tabular-nums">${Number(pickupCoords.lat).toFixed(6)}, ${Number(pickupCoords.lng).toFixed(6)}</b>` : '';
-                pCoordEl.classList.toggle('hidden', !pickupCoords);
-            }
-            dropoffCoords = null; document.getElementById('dropoff-coord-text').classList.add('hidden');
+            dropoffCoords = null;
+            setCoordBadge('pickup', pickupCoords); setCoordBadge('dropoff', null);
             updateRoutePreviewBtn(); updateSheetPrice(); checkCashEligibility();
             document.getElementById('order-sheet').classList.remove('hidden'); document.getElementById('order-sheet').classList.add('flex');
         }
         function closeOrderSheet() { toggleGuideNotepad(false); document.getElementById('order-sheet').classList.add('hidden'); document.getElementById('order-sheet').classList.remove('flex'); }
         function updateSheetPrice() { const km = Math.max(1, parseFloat(document.getElementById('cust-dist').value) || 1); const base = Number(config.rateBase || 6000), perKm = Number(config.rateKm || 2000); document.getElementById('sheet-price').textContent = formatRp(Math.round(base + km * perKm)); document.getElementById('sheet-price-breakdown').textContent = `Dasar ${formatRp(base)} + (${km} km × ${formatRp(perKm)})`; }
         let cloudOrdersCache = [];
-        function normalizeWaKey(num) {
-            let c = String(num || '').replace(/\D/g, '');
-            if (!c) return '';
-            if (c.startsWith('0')) c = '62' + c.slice(1);
-            else if (c.startsWith('8')) c = '62' + c;
-            return c;
-        }
+        function normalizeWaKey(num) { let c = String(num || '').replace(/\D/g, ''); if (!c) return ''; if (c.startsWith('0')) c = '62' + c.slice(1); else if (c.startsWith('8')) c = '62' + c; return c; }
         function isCashUnlocked(phoneOverride = '') {
-            if (safeGetItem('obb_cash_unlocked', 'false') === 'true') return true;
-            const rawPhone = phoneOverride || document.getElementById('cust-phone')?.value || userProfile.phone || '';
-            const targetWa = normalizeWaKey(rawPhone);
-            const hasDoneLocal = myOrders.some(o => String(o.status || '').toLowerCase() === 'selesai' && (!targetWa || normalizeWaKey(o.customerPhone) === targetWa));
-            const hasDoneCloud = !!targetWa && Array.isArray(cloudOrdersCache) && cloudOrdersCache.some(o =>
-                String(o.status || '').toLowerCase() === 'selesai' &&
-                normalizeWaKey(o.customerPhone) === targetWa
-            );
-            if (hasDoneLocal || hasDoneCloud) {
-                safeSetItem('obb_cash_unlocked', 'true');
-                return true;
-            }
-            return false;
+            if (localStorage.getItem('obb_cash_unlocked') === 'true') return true;
+            const targetWa = normalizeWaKey(phoneOverride || document.getElementById('cust-phone')?.value || userProfile.phone || '');
+            const ok = myOrders.some(o => String(o.status || '').toLowerCase() === 'selesai' && (!targetWa || normalizeWaKey(o.customerPhone) === targetWa)) ||
+                (!!targetWa && cloudOrdersCache.some(o => String(o.status || '').toLowerCase() === 'selesai' && normalizeWaKey(o.customerPhone) === targetWa));
+            if (ok) localStorage.setItem('obb_cash_unlocked', 'true');
+            return ok;
         }
         function checkCashEligibility() { const unlocked = isCashUnlocked(); document.getElementById('pay-rule-note').classList.toggle('hidden', unlocked); if (!unlocked) selectPayMethod('QRIS'); }
-        function selectPayMethod(method) { const unlocked = isCashUnlocked(); if (method === 'CASH' && !unlocked) { showToast('Order pertama wajib QRIS dulu ya!', 'error'); return; } selectedPayMethod = method; document.getElementById('btn-pay-qris').className = method === 'QRIS' ? 'py-2.5 px-3 rounded-xl border-2 border-[#0d9488] bg-teal-50 text-[#0d9488] font-extrabold text-xs flex items-center justify-center gap-1.5' : 'py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-500 font-bold text-xs flex items-center justify-center gap-1.5'; document.getElementById('btn-pay-cash').className = method === 'CASH' ? 'py-2.5 px-3 rounded-xl border-2 border-[#0d9488] bg-teal-50 text-[#0d9488] font-extrabold text-xs flex items-center justify-center gap-1.5' : 'py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-500 font-bold text-xs flex items-center justify-center gap-1.5'; }
-        async function handleOrderPhoto(e) {
-            const f = e.target.files?.[0];
-            if (!f) return;
-            try {
-                tempOrderPhoto = await compressImageFile(f, 800, 0.65);
-                document.getElementById('order-photo-preview').src = tempOrderPhoto;
-                document.getElementById('order-photo-preview-wrap').classList.remove('hidden');
-            } catch (_) {
-                showToast('Gagal memproses foto.', 'error');
-            }
-        }
+        function selectPayMethod(method) { if (method === 'CASH' && !isCashUnlocked()) { showToast('Order pertama wajib QRIS dulu!', 'error'); return; } selectedPayMethod = method; document.getElementById('btn-pay-qris').className = method === 'QRIS' ? 'py-2.5 px-3 rounded-xl border-2 border-[#0d9488] bg-teal-50 text-[#0d9488] font-extrabold text-xs flex items-center justify-center gap-1.5' : 'py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-500 font-bold text-xs flex items-center justify-center gap-1.5'; document.getElementById('btn-pay-cash').className = method === 'CASH' ? 'py-2.5 px-3 rounded-xl border-2 border-[#0d9488] bg-teal-50 text-[#0d9488] font-extrabold text-xs flex items-center justify-center gap-1.5' : 'py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-500 font-bold text-xs flex items-center justify-center gap-1.5'; }
+        async function handleOrderPhoto(e) { const f = e.target.files?.[0]; if (!f) return; tempOrderPhoto = await compressImageFile(f); document.getElementById('order-photo-preview').src = tempOrderPhoto; document.getElementById('order-photo-preview-wrap').classList.remove('hidden'); }
         function removeOrderPhoto() { tempOrderPhoto = ''; document.getElementById('order-photo-preview-wrap').classList.add('hidden'); }
-        async function reverseGeocodeAddress(lat, lng) {
-            try {
-                const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`);
-                const data = await res.json();
-                if (data && data.address) {
-                    const a = data.address;
-                    const parts = [
-                        a.amenity || a.building || a.shop || a.residential || a.subdivision || '',
-                        a.road || a.pedestrian || a.path || '',
-                        a.house_number ? `No. ${a.house_number}` : '',
-                        a.neighbourhood || a.hamlet || a.quarter || '',
-                        a.suburb || a.village || '',
-                        a.city_district || a.town || a.city || ''
-                    ].filter((v, i, arr) => v && arr.indexOf(v) === i);
-                    if (parts.length) return parts.join(', ');
-                }
-                if (data && data.display_name) return data.display_name.split(',').slice(0, 4).join(',').trim();
-            } catch (_) {}
-            return `Titik (${Number(lat).toFixed(5)}, ${Number(lng).toFixed(5)})`;
-        }
-        function setCoordBadge(mode, coords) {
-            const el = document.getElementById(mode === 'pickup' ? 'pickup-coord-text' : 'dropoff-coord-text');
-            if (!el) return;
-            if (coords && coords.lat !== undefined && coords.lng !== undefined) {
-                el.innerHTML = `<i class="fa-solid fa-check-circle text-emerald-500 mr-1"></i>Koordinat: <b class="tabular-nums">${Number(coords.lat).toFixed(6)}, ${Number(coords.lng).toFixed(6)}</b>`;
-                el.classList.remove('hidden');
-            } else {
-                el.classList.add('hidden');
-            }
-        }
-        function useMyGPS(mode) {
-            if (!navigator.geolocation) { openGpsHelpModal('Browser ini tidak mendukung GPS.'); return; }
-            navigator.geolocation.getCurrentPosition(async pos => {
-                setGpsPermBadge('GPS Aktif');
-                const c = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-                const inputId = mode === 'pickup' ? 'cust-pickup' : 'cust-dropoff';
-                if (mode === 'pickup') pickupCoords = c; else dropoffCoords = c;
-                setCoordBadge(mode, c);
-                document.getElementById(inputId).value = 'Mendeteksi alamat...';
-                document.getElementById(inputId).value = await reverseGeocodeAddress(c.lat, c.lng);
-                updateRoutePreviewBtn();
-            }, () => { openGpsHelpModal('Gagal mengambil GPS. Aktifkan izin lokasi atau pilih titik lewat Peta.'); });
-        }
+        function setCoordBadge(mode, coords) { const el = document.getElementById(mode === 'pickup' ? 'pickup-coord-text' : 'dropoff-coord-text'); if (!el) return; if (coords) { el.innerHTML = `<i class="fa-solid fa-check-circle text-emerald-500 mr-1"></i>Koordinat: <b>${Number(coords.lat).toFixed(6)}, ${Number(coords.lng).toFixed(6)}</b>`; el.classList.remove('hidden'); } else el.classList.add('hidden'); }
+        function useMyGPS(mode) { if (!navigator.geolocation) { openGpsHelpModal('Browser tidak mendukung GPS.'); return; } navigator.geolocation.getCurrentPosition(async pos => { const c = { lat: pos.coords.latitude, lng: pos.coords.longitude }; if (mode === 'pickup') pickupCoords = c; else dropoffCoords = c; setCoordBadge(mode, c); document.getElementById(mode === 'pickup' ? 'cust-pickup' : 'cust-dropoff').value = `Titik GPS (${c.lat.toFixed(5)}, ${c.lng.toFixed(5)})`; updateRoutePreviewBtn(); }, () => openGpsHelpModal('Gagal mengambil GPS.')); }
         function updateRoutePreviewBtn() { document.getElementById('btn-preview-gmaps').classList.toggle('hidden', !(pickupCoords && dropoffCoords)); if (pickupCoords && dropoffCoords) { document.getElementById('cust-dist').value = Math.max(1, Number((calcDistKm(pickupCoords.lat, pickupCoords.lng, dropoffCoords.lat, dropoffCoords.lng) * 1.25).toFixed(1))); updateSheetPrice(); } }
-        async function drawRoadRoute(layerGroup, start, end, color = '#ef4444', weight = 4, opacity = 0.85, dashArray = null) { const line = L.polyline([[start.lat, start.lng], [end.lat, end.lng]], { color, weight, opacity: 0.7, dashArray: dashArray || '6, 5' }).addTo(layerGroup); try { const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${start.lng},${start.lat};${end.lng},${end.lat}?overview=full&geometries=geojson`); const data = await res.json(); const coords = data?.routes?.[0]?.geometry?.coordinates; if (Array.isArray(coords) && coords.length > 1) { layerGroup.removeLayer(line); L.polyline(coords.map(c => [c[1], c[0]]), { color, weight, opacity }).addTo(layerGroup); } } catch (_) {} }
-        function renderPickerRouteOverlay() { if (!pickerOtherLayer) return; pickerOtherLayer.clearLayers(); const other = mapPickerMode === 'pickup' ? dropoffCoords : pickupCoords; if (other?.lat) { L.circleMarker([other.lat, other.lng], { radius: 7, color: '#10b981', fillOpacity: 0.9 }).addTo(pickerOtherLayer); if (tempPickedLatLng) drawRoadRoute(pickerOtherLayer, other, tempPickedLatLng, '#ef4444', 3, 0.85, '6, 5'); } }
-        function openMapPicker(mode) { mapPickerMode = mode; document.getElementById('map-picker-modal').classList.remove('hidden'); document.getElementById('map-picker-modal').classList.add('flex'); setTimeout(() => { const start = (mode === 'pickup' ? pickupCoords : dropoffCoords) || { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1] }; if (!leafletMap) { leafletMap = L.map('map-picker-container').setView([start.lat, start.lng], 15); L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { subdomains: '0123', maxZoom: 20 }).addTo(leafletMap); pickerOtherLayer = L.layerGroup().addTo(leafletMap); leafletMarker = L.marker([start.lat, start.lng], { draggable: true }).addTo(leafletMap); leafletMap.on('click', e => { leafletMarker.setLatLng(e.latlng); tempPickedLatLng = e.latlng; renderPickerRouteOverlay(); }); leafletMarker.on('dragend', () => { tempPickedLatLng = leafletMarker.getLatLng(); renderPickerRouteOverlay(); }); } else { leafletMap.invalidateSize(); leafletMap.setView([start.lat, start.lng], 15); leafletMarker.setLatLng([start.lat, start.lng]); } tempPickedLatLng = start; renderPickerRouteOverlay(); }, 150); }
+        function openMapPicker(mode) { mapPickerMode = mode; document.getElementById('map-picker-modal').classList.remove('hidden'); document.getElementById('map-picker-modal').classList.add('flex'); setTimeout(() => { const start = (mode === 'pickup' ? pickupCoords : dropoffCoords) || { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1] }; if (!leafletMap) { leafletMap = L.map('map-picker-container').setView([start.lat, start.lng], 15); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(leafletMap); leafletMarker = L.marker([start.lat, start.lng], { draggable: true }).addTo(leafletMap); leafletMap.on('click', e => { leafletMarker.setLatLng(e.latlng); tempPickedLatLng = e.latlng; }); leafletMarker.on('dragend', () => { tempPickedLatLng = leafletMarker.getLatLng(); }); } else { leafletMap.invalidateSize(); leafletMap.setView([start.lat, start.lng], 15); leafletMarker.setLatLng([start.lat, start.lng]); } tempPickedLatLng = start; }, 150); }
         function closeMapPicker() { document.getElementById('map-picker-modal').classList.add('hidden'); document.getElementById('map-picker-modal').classList.remove('flex'); }
-        async function searchAddressOnMap() { const q = document.getElementById('map-search-input').value.trim(); if (!q) return; const data = await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q + ' Banjarmasin')}&limit=1`)).json(); if (data?.[0]) { const lat = parseFloat(data[0].lat), lng = parseFloat(data[0].lon); leafletMap.setView([lat, lng], 16); leafletMarker.setLatLng([lat, lng]); tempPickedLatLng = { lat, lng }; renderPickerRouteOverlay(); } }
-        async function confirmMapPicker() {
-            if (!tempPickedLatLng) return;
-            const c = { lat: tempPickedLatLng.lat, lng: tempPickedLatLng.lng };
-            const inputId = mapPickerMode === 'pickup' ? 'cust-pickup' : 'cust-dropoff';
-            if (mapPickerMode === 'pickup') pickupCoords = c; else dropoffCoords = c;
-            setCoordBadge(mapPickerMode, c);
-            updateRoutePreviewBtn();
-            closeMapPicker();
-            document.getElementById(inputId).value = 'Mendeteksi alamat...';
-            document.getElementById(inputId).value = await reverseGeocodeAddress(c.lat, c.lng);
-        }
+        async function searchAddressOnMap() { const q = document.getElementById('map-search-input').value.trim(); if (!q) return; try { const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q + ' Banjarmasin')}&limit=1`); const data = await res.json(); if (data?.[0]) { const lat = parseFloat(data[0].lat), lng = parseFloat(data[0].lon); leafletMap.setView([lat, lng], 16); leafletMarker.setLatLng([lat, lng]); tempPickedLatLng = { lat, lng }; } } catch (_) {} }
+        function confirmMapPicker() { if (!tempPickedLatLng) return; const c = { lat: tempPickedLatLng.lat, lng: tempPickedLatLng.lng }; if (mapPickerMode === 'pickup') pickupCoords = c; else dropoffCoords = c; setCoordBadge(mapPickerMode, c); document.getElementById(mapPickerMode === 'pickup' ? 'cust-pickup' : 'cust-dropoff').value = `Titik Peta (${c.lat.toFixed(5)}, ${c.lng.toFixed(5)})`; updateRoutePreviewBtn(); closeMapPicker(); }
+
         async function submitOrder(e) {
             e.preventDefault();
             const btn = document.getElementById('btn-submit-order');
-            if (btn && btn.disabled) return;
-            if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i>Mengirim...'; }
+            if (btn) btn.disabled = true;
             try {
                 const km = Math.max(1, parseFloat(document.getElementById('cust-dist').value) || 1);
                 const totalPrice = Math.round(Number(config.rateBase || 6000) + km * Number(config.rateKm || 2000));
-                const landmarkVal = (document.getElementById('cust-landmark')?.value || '').trim();
+                const landmark = (document.getElementById('cust-landmark')?.value || '').trim();
                 const rawNotes = document.getElementById('cust-notes').value.trim();
-                const combinedNotes = [landmarkVal ? `Patokan: ${landmarkVal}` : '', rawNotes].filter(Boolean).join(' | ');
-                if (landmarkVal) {
-                    userProfile.landmark = landmarkVal;
-                    safeSetItem('obb_user_profile', JSON.stringify(userProfile));
-                }
-                const payload = { action: 'create', id: 'OBB-' + Date.now().toString().slice(-6), service: currentService, serviceTitle: SERVICE_META[currentService].title, customerName: document.getElementById('cust-name').value.trim(), customerPhone: document.getElementById('cust-phone').value.trim(), pickup: document.getElementById('cust-pickup').value.trim(), dropoff: document.getElementById('cust-dropoff').value.trim(), pickupCoords, dropoffCoords, notes: combinedNotes, distance: km, price: totalPrice, payMethod: selectedPayMethod, photo: tempOrderPhoto || '', status: 'menunggu', createdAt: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }), createdAtTs: Date.now() };
-                myOrders.unshift(payload); safeSetItem('obb_my_orders', JSON.stringify(myOrders));
-                try { await fetch(config.apiUrl || DEFAULT_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); } catch (_) {}
-                removeOrderPhoto(); closeOrderSheet(); switchBottomTab('activity'); updateActivityBadge(); showToast('Pesanan terkirim!', 'success');
+                const mergedNotes = landmark ? (rawNotes ? `${rawNotes} | Patokan: ${landmark}` : `Patokan: ${landmark}`) : rawNotes;
+
+                const payload = {
+                    action: 'create',
+                    id: 'OBB-' + Date.now().toString().slice(-6),
+                    service: currentService,
+                    serviceTitle: SERVICE_META[currentService].title,
+                    customerName: document.getElementById('cust-name').value.trim(),
+                    customerPhone: document.getElementById('cust-phone').value.trim(),
+                    pickup: document.getElementById('cust-pickup').value.trim(),
+                    dropoff: document.getElementById('cust-dropoff').value.trim(),
+                    landmark,
+                    pickupCoords,
+                    dropoffCoords,
+                    notes: mergedNotes,
+                    distance: km,
+                    price: totalPrice,
+                    payMethod: selectedPayMethod,
+                    photo: tempOrderPhoto || '',
+                    status: 'menunggu',
+                    createdAt: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+                    createdAtTs: Date.now()
+                };
+
+                userProfile.name = payload.customerName;
+                userProfile.phone = payload.customerPhone;
+                if (landmark) userProfile.landmark = landmark;
+                localStorage.setItem('obb_user_profile', JSON.stringify(userProfile));
+                applyUserProfileToUI();
+                syncOneSignalCustomerTag();
+
+                myOrders.unshift(payload);
+                localStorage.setItem('obb_my_orders', JSON.stringify(myOrders));
+
+                try {
+                    await fetch(config.apiUrl || DEFAULT_API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(payload)
+                    });
+                } catch (_) {}
+
+                removeOrderPhoto();
+                closeOrderSheet();
+                switchBottomTab('activity');
+                updateActivityBadge();
+                showToast('Pesanan terkirim!', 'success');
             } finally {
-                if (btn) { btn.disabled = false; btn.textContent = 'Kirim Pesanan Sekarang'; }
+                if (btn) btn.disabled = false;
             }
         }
+
         function renderDriverSummary() { const dl = Array.isArray(config.driversList) ? config.driversList : []; document.getElementById('count-driver-ready').textContent = dl.filter(d => d.active !== false).length; }
-        function openDriverStatusModal() { const dl = Array.isArray(config.driversList) ? config.driversList : []; document.getElementById('driver-status-list').innerHTML = dl.map(d => `<div class="flex justify-between p-2.5 bg-slate-50 rounded-xl"><span class="font-bold">${d.name}</span><span class="text-emerald-700 font-bold text-[10px]">${d.active===false?'Offline':'Siap'}</span></div>`).join('') || '<p class="text-center text-slate-400">Kosong</p>'; document.getElementById('driver-status-modal').classList.remove('hidden'); document.getElementById('driver-status-modal').classList.add('flex'); }
+        function openDriverStatusModal() { const dl = Array.isArray(config.driversList) ? config.driversList : []; document.getElementById('driver-status-list').innerHTML = dl.map(d => `<div class="flex justify-between p-2.5 bg-slate-50 rounded-xl"><span class="font-bold">${escapeHtml(d.name)}</span><span class="text-emerald-700 font-bold text-[10px]">${d.active===false?'Offline':'Siap'}</span></div>`).join('') || '<p class="text-center text-slate-400">Kosong</p>'; document.getElementById('driver-status-modal').classList.remove('hidden'); document.getElementById('driver-status-modal').classList.add('flex'); }
         function closeDriverStatusModal() { document.getElementById('driver-status-modal').classList.add('hidden'); document.getElementById('driver-status-modal').classList.remove('flex'); }
         function updateActivityBadge() {
             const activeList = myOrders.filter(o => !['selesai','batal'].includes(String(o.status||'').toLowerCase()));
@@ -1189,8 +1001,7 @@
                     document.getElementById('minibar-status').textContent = `${top.id} • ${String(top.status || 'Menunggu').toUpperCase()}`;
                     document.getElementById('minibar-route').textContent = `${top.pickup || '-'} → ${top.dropoff || '-'}`;
                     document.getElementById('minibar-chat-btn').onclick = () => openCustChat(top.id);
-                    const waBtn = document.getElementById('minibar-wa-btn');
-                    if (waBtn) waBtn.onclick = () => chatDriverWA(top.id);
+                    document.getElementById('minibar-wa-btn').onclick = () => chatDriverWA(top.id);
                     document.getElementById('minibar-track-btn').onclick = () => openLiveTrack(top.id);
                     bar.classList.remove('hidden'); bar.classList.add('flex');
                 } else { bar.classList.add('hidden'); bar.classList.remove('flex'); }
@@ -1198,121 +1009,88 @@
             syncFloatingDownloadBannerPosition();
         }
         function canDeleteOrder(o) { const st = String(o.status||'menunggu').toLowerCase(); return st==='selesai'||st==='batal'||(st==='menunggu'&&o.createdAtTs&&(Date.now()-o.createdAtTs)>=86400000); }
-        function deleteSingleOrder(id) { isCashUnlocked(); myOrders = myOrders.filter(x => x.id !== id); safeSetItem('obb_my_orders', JSON.stringify(myOrders)); renderActivityList(); updateActivityBadge(); }
+        function deleteSingleOrder(id) { myOrders = myOrders.filter(x => x.id !== id); localStorage.setItem('obb_my_orders', JSON.stringify(myOrders)); renderActivityList(); updateActivityBadge(); }
         let activeCustChatOrderId = null;
-        function parseChatMessages(o) { if (!o?.chatMessages) return []; if (Array.isArray(o.chatMessages)) return o.chatMessages; try { return JSON.parse(o.chatMessages) || []; } catch (_) { return []; } }
+        function parseChatMessages(o) { if (!o?.chatMessages) return []; if (Array.isArray(o.chatMessages)) return o.chatMessages; const parsed = safeJsonParse(o.chatMessages, []); return Array.isArray(parsed) ? parsed : []; }
         function mergeChatMessages(a, b) { const map = new Map(); [...(b||[]), ...(a||[])].forEach(m => { if (m?.text) map.set(m.msgId || `${m.sender}|${m.time}|${m.text}`, m); }); return [...map.values()]; }
         function openCustChat(id) {
             activeCustChatOrderId = id;
             const o = myOrders.find(x => x.id === id);
-            const titleEl = document.getElementById('cust-chat-title');
-            if (titleEl) titleEl.textContent = o?.driverName ? `Chat • ${o.driverName}` : 'Chat Driver';
-            document.getElementById('cust-chat-modal').classList.remove('hidden');
-            document.getElementById('cust-chat-modal').classList.add('flex');
+            document.getElementById('cust-chat-title').textContent = o?.driverName ? `Chat ${o.driverName}` : 'Chat Driver';
+            document.getElementById('cust-chat-modal').classList.remove('hidden'); document.getElementById('cust-chat-modal').classList.add('flex');
             renderCustChatMessages();
         }
         function closeCustChat() { activeCustChatOrderId = null; document.getElementById('cust-chat-modal').classList.add('hidden'); document.getElementById('cust-chat-modal').classList.remove('flex'); }
-        function renderCustChatMessages() { const o = myOrders.find(x => x.id === activeCustChatOrderId); const msgs = parseChatMessages(o); document.getElementById('cust-chat-messages').innerHTML = msgs.map(m => `<div class="flex ${m.sender==='customer'?'justify-end':'justify-start'}"><div class="px-3 py-2 rounded-2xl ${m.sender==='customer'?'bg-[#0d9488] text-white':'bg-white border'} text-[11px]">${m.text}</div></div>`).join('') || '<p class="text-center text-slate-400 py-8">Belum ada pesan. Atau klik <b>WA Driver</b> di atas untuk diskusi harga langsung.</p>'; }
-        async function sendCustChat(e) { e.preventDefault(); const inp = document.getElementById('cust-chat-input'), t = inp.value.trim(); if (!t) return; const o = myOrders.find(x => x.id === activeCustChatOrderId); const msgs = parseChatMessages(o); msgs.push({ msgId: 'm-'+Date.now(), sender: 'customer', text: t, time: new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}) }); o.chatMessages = msgs; safeSetItem('obb_my_orders', JSON.stringify(myOrders)); inp.value=''; renderCustChatMessages(); fetch(config.apiUrl||DEFAULT_API_URL, { method: 'POST', body: JSON.stringify({ action: 'update', id: o.id, chatMessages: msgs }) }).catch(()=>{}); }
+        function renderCustChatMessages() { const o = myOrders.find(x => x.id === activeCustChatOrderId); const msgs = parseChatMessages(o); document.getElementById('cust-chat-messages').innerHTML = msgs.map(m => `<div class="flex ${m.sender==='customer'?'justify-end':'justify-start'}"><div class="px-3 py-2 rounded-2xl ${m.sender==='customer'?'bg-[#0d9488] text-white':'bg-white border'} text-[11px]">${escapeHtml(m.text)}</div></div>`).join('') || '<p class="text-center text-slate-400 py-8">Belum ada pesan.</p>'; }
+        async function sendCustChat(e) { e.preventDefault(); const inp = document.getElementById('cust-chat-input'), t = inp.value.trim(); if (!t) return; const o = myOrders.find(x => x.id === activeCustChatOrderId); if (!o) return; const msgs = parseChatMessages(o); msgs.push({ msgId: 'm-'+Date.now(), sender: 'customer', text: t, time: new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}) }); o.chatMessages = msgs; localStorage.setItem('obb_my_orders', JSON.stringify(myOrders)); inp.value=''; renderCustChatMessages(); fetch(config.apiUrl||DEFAULT_API_URL, { method: 'POST', body: JSON.stringify({ action: 'update', id: o.id, chatMessages: msgs }) }).catch(()=>{}); }
         let trackMap = null, trackLayer = null, trackingOrderId = null;
         function openLiveTrack(id) { trackingOrderId = id; document.getElementById('live-track-modal').classList.remove('hidden'); document.getElementById('live-track-modal').classList.add('flex'); setTimeout(() => renderLiveTrackMap(myOrders.find(x => x.id === id)), 150); }
-        function renderLiveTrackMap(o) { if (!o) return; const c = o.driverCoords || o.pickupCoords || DEFAULT_CENTER; if (!trackMap) { trackMap = L.map('live-track-map').setView([c.lat||c[0], c.lng||c[1]], 15); L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { subdomains: '0123', maxZoom: 20 }).addTo(trackMap); trackLayer = L.layerGroup().addTo(trackMap); } else trackMap.invalidateSize(true); trackLayer.clearLayers(); if (o.pickupCoords?.lat) L.marker([o.pickupCoords.lat, o.pickupCoords.lng]).addTo(trackLayer); if (o.driverCoords?.lat) L.marker([o.driverCoords.lat, o.driverCoords.lng]).addTo(trackLayer); }
+        function renderLiveTrackMap(o) {
+            if (!o) return;
+            const c = o.driverCoords || o.pickupCoords || DEFAULT_CENTER;
+            const lat = c.lat ?? c[0], lng = c.lng ?? c[1];
+            if (!trackMap) {
+                trackMap = L.map('live-track-map').setView([lat, lng], 15);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(trackMap);
+                trackLayer = L.layerGroup().addTo(trackMap);
+            } else {
+                trackMap.invalidateSize(true);
+                trackMap.setView([lat, lng], 15);
+            }
+            trackLayer.clearLayers();
+            const pts = [];
+            if (o.pickupCoords?.lat) { pts.push([o.pickupCoords.lat, o.pickupCoords.lng]); L.marker([o.pickupCoords.lat, o.pickupCoords.lng]).bindPopup('Jemput').addTo(trackLayer); }
+            if (o.dropoffCoords?.lat) { pts.push([o.dropoffCoords.lat, o.dropoffCoords.lng]); L.marker([o.dropoffCoords.lat, o.dropoffCoords.lng]).bindPopup('Tujuan').addTo(trackLayer); }
+            if (o.driverCoords?.lat) { pts.push([o.driverCoords.lat, o.driverCoords.lng]); L.marker([o.driverCoords.lat, o.driverCoords.lng]).bindPopup('Driver').addTo(trackLayer); }
+            if (pts.length >= 2) L.polyline(pts, { color: '#0d9488', weight: 4 }).addTo(trackLayer);
+        }
         function closeLiveTrack() { trackingOrderId = null; document.getElementById('live-track-modal').classList.add('hidden'); document.getElementById('live-track-modal').classList.remove('flex'); }
-        function renderActivityList() { document.getElementById('activity-list').innerHTML = myOrders.map(o => { const st = String(o.status||'Menunggu'), low = st.toLowerCase(), isDone = low==='selesai', isRun = ['ditugaskan','di_jalan'].includes(low); return `<div class="bg-white rounded-2xl p-3.5 grab-shadow border border-slate-100 space-y-1.5 text-xs"><div class="flex justify-between"><span class="font-extrabold">${o.serviceTitle||o.service}</span><span class="px-2 py-0.5 rounded-full bg-teal-50 text-[#0d9488] font-bold text-[10px]">${st}</span></div><p class="text-[11px] text-slate-600">${o.pickup} → ${o.dropoff}</p><div class="flex justify-between items-center"><span class="font-extrabold text-[#0d9488] tabular-nums">${formatRp(o.price)}</span>${canDeleteOrder(o)?`<button onclick="deleteSingleOrder('${o.id}')" class="text-red-600 text-[10px] font-bold">Hapus</button>`:''}</div>${isRun?`<div class="grid grid-cols-3 gap-1.5 mt-1"><button onclick="openCustChat('${o.id}')" class="py-2 bg-teal-50 text-[#0d9488] rounded-xl font-bold text-[11px]">Chat App</button><button onclick="chatDriverWA('${o.id}')" class="py-2 bg-green-600 text-white rounded-xl font-bold text-[11px]"><i class="fa-brands fa-whatsapp mr-1"></i>WA Driver</button><button onclick="openLiveTrack('${o.id}')" class="py-2 bg-[#0d9488] text-white rounded-xl font-bold text-[11px]">Pantau</button></div>`:''}${isDone&&!o.rating?`<button onclick="openRatingModal('${o.id}')" class="w-full mt-1 py-2 bg-amber-400 text-slate-900 rounded-xl font-extrabold text-[11px]">Beri Bintang</button>`:''}</div>`; }).join('') || '<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400">Belum ada pesanan.</div>'; }
+        function renderActivityList() { document.getElementById('activity-list').innerHTML = myOrders.map(o => { const st = String(o.status||'Menunggu'), low = st.toLowerCase(), isDone = low==='selesai', isRun = ['ditugaskan','di_jalan'].includes(low); return `<div class="bg-white rounded-2xl p-3.5 grab-shadow border border-slate-100 space-y-1.5 text-xs"><div class="flex justify-between"><span class="font-extrabold">${escapeHtml(o.serviceTitle||o.service)}</span><span class="px-2 py-0.5 rounded-full bg-teal-50 text-[#0d9488] font-bold text-[10px]">${escapeHtml(st)}</span></div><p class="text-[11px] text-slate-600">${escapeHtml(o.pickup)} → ${escapeHtml(o.dropoff)}</p><div class="flex justify-between items-center"><span class="font-extrabold text-[#0d9488] tabular-nums">${formatRp(o.price)}</span>${canDeleteOrder(o)?`<button onclick="deleteSingleOrder('${escapeHtml(o.id)}')" class="text-red-600 text-[10px] font-bold">Hapus</button>`:''}</div>${isRun?`<div class="grid grid-cols-3 gap-1.5 mt-1"><button onclick="openCustChat('${escapeHtml(o.id)}')" class="py-2 bg-teal-50 text-[#0d9488] rounded-xl font-bold text-[11px]">Chat App</button><button onclick="chatDriverWA('${escapeHtml(o.id)}')" class="py-2 bg-green-600 text-white rounded-xl font-bold text-[11px]"><i class="fa-brands fa-whatsapp mr-1"></i>WA Driver</button><button onclick="openLiveTrack('${escapeHtml(o.id)}')" class="py-2 bg-[#0d9488] text-white rounded-xl font-bold text-[11px]">Pantau</button></div>`:''}${isDone&&!o.rating?`<button onclick="openRatingModal('${escapeHtml(o.id)}')" class="w-full mt-1 py-2 bg-amber-400 text-slate-900 rounded-xl font-extrabold text-[11px]">Beri Bintang</button>`:''}</div>`; }).join('') || '<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400">Belum ada pesanan.</div>'; }
         let ratingOrderId = null, selectedRating = 5;
         function openRatingModal(id) { ratingOrderId = id; setRatingStar(5); document.getElementById('rating-modal').classList.remove('hidden'); document.getElementById('rating-modal').classList.add('flex'); }
         function closeRatingModal() { document.getElementById('rating-modal').classList.add('hidden'); document.getElementById('rating-modal').classList.remove('flex'); }
         function setRatingStar(n) { selectedRating = n; document.querySelectorAll('#rating-stars button').forEach((b, i) => b.className = i < n ? 'text-amber-400' : 'text-slate-300'); }
-        async function submitRating() {
-            const o = myOrders.find(x => x.id === ratingOrderId);
-            if (o) {
-                o.rating = selectedRating;
-                o.review = document.getElementById('rating-comment').value.trim();
-                safeSetItem('obb_my_orders', JSON.stringify(myOrders));
-                try {
-                    await fetch(config.apiUrl || DEFAULT_API_URL, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify({ action: 'update', id: o.id, rating: o.rating, review: o.review })
-                    });
-                } catch (_) {}
-                showToast('Terima kasih atas penilaiannya!', 'success');
-            }
-            closeRatingModal();
-            renderActivityList();
-        }
-        function clearFinishedHistory() { isCashUnlocked(); myOrders = myOrders.filter(o => !canDeleteOrder(o)); safeSetItem('obb_my_orders', JSON.stringify(myOrders)); renderActivityList(); updateActivityBadge(); }
+        async function submitRating() { const o = myOrders.find(x => x.id === ratingOrderId); if (o) { o.rating = selectedRating; o.review = document.getElementById('rating-comment').value.trim(); localStorage.setItem('obb_my_orders', JSON.stringify(myOrders)); showToast('Terima kasih atas penilaiannya!', 'success'); } closeRatingModal(); renderActivityList(); }
+        function clearFinishedHistory() { myOrders = myOrders.filter(o => !canDeleteOrder(o)); localStorage.setItem('obb_my_orders', JSON.stringify(myOrders)); renderActivityList(); updateActivityBadge(); }
         function downloadQrisImage() { const i = document.getElementById('pay-qris-img'); if (i?.src) window.open(i.src, '_blank'); }
 
         async function syncMyOrders(silent = true) {
             const api = config.apiUrl || DEFAULT_API_URL;
             try {
-                const s = await (await fetch(`${api}?type=settings`)).json();
-                if (s) {
-                    if (s.adminWa) config.adminWa = formatWaNumber(s.adminWa);
-                    if (s.qrisName) { config.qrisName = s.qrisName; document.getElementById('pay-merchant-name').textContent = s.qrisName; }
-                    if (s.qrisUrl || s.qrisImage) { config.qrisUrl = s.qrisUrl || s.qrisImage; const img = document.getElementById('pay-qris-img'); img.src = config.qrisUrl; img.classList.remove('hidden'); document.getElementById('pay-qris-svg').classList.add('hidden'); document.getElementById('btn-download-qris').classList.remove('hidden'); }
-                    if (s.announcement) {
-                        config.announcement = s.announcement;
-                        const infoAnn = document.getElementById('admin-announcement-text');
-                        if (infoAnn) infoAnn.textContent = s.announcement;
-                        const homeMarquee = document.getElementById('home-announcement-marquee');
-                        if (homeMarquee) homeMarquee.textContent = s.announcement;
-                    }
-                    if (s.opStatus) { config.opStatus = s.opStatus; document.getElementById('op-status-banner').classList.toggle('hidden', String(s.opStatus).toLowerCase() !== 'tutup'); }
-                    if (s.rateBase) config.rateBase = Number(s.rateBase) || config.rateBase;
-                    if (s.rateKm) config.rateKm = Number(s.rateKm) || config.rateKm;
-                    if (s.driversList) { const dl = typeof s.driversList === 'string' ? JSON.parse(s.driversList) : s.driversList; if (Array.isArray(dl)) { config.driversList = dl; safeSetItem('obb_cust_drivers', JSON.stringify(dl)); } }
-                    if (s.bannerSlides) { const bs = typeof s.bannerSlides === 'string' ? JSON.parse(s.bannerSlides) : s.bannerSlides; if (Array.isArray(bs) && bs.length) renderBannerSlidesFromAdmin(bs); }
-                    if (s.serviceBgs) {
-                        const sb = typeof s.serviceBgs === 'string' ? JSON.parse(s.serviceBgs) : s.serviceBgs;
-                        if (Array.isArray(sb) && sb.length) {
-                            const validBgs = sb.filter(x => x && x.img);
-                            if (validBgs.length) {
-                                SERVICE_BGS = validBgs;
-                                safeSetItem('obb_cust_service_bgs', JSON.stringify(SERVICE_BGS));
-                                const curBg = SERVICE_BGS[svcBgIdx % SERVICE_BGS.length];
-                                const activeLayer = document.getElementById(svcBgFront === 1 ? 'svc-bg-1' : 'svc-bg-2');
-                                if (activeLayer && curBg) activeLayer.style.backgroundImage = `url('${curBg.img}')`;
-                                const badge = document.getElementById('svc-bg-badge');
-                                if (badge && curBg) badge.textContent = curBg.label;
-                            }
-                        }
+                const sRes = await fetch(`${api}?type=settings`);
+                if (sRes.ok) {
+                    const s = await sRes.json();
+                    if (s) {
+                        if (s.adminWa) config.adminWa = formatWaNumber(s.adminWa);
+                        if (s.qrisName) { config.qrisName = s.qrisName; document.getElementById('pay-merchant-name').textContent = s.qrisName; }
+                        if (s.qrisUrl || s.qrisImage) { config.qrisUrl = s.qrisUrl || s.qrisImage; const img = document.getElementById('pay-qris-img'); img.src = config.qrisUrl; img.classList.remove('hidden'); document.getElementById('pay-qris-svg').classList.add('hidden'); document.getElementById('btn-download-qris').classList.remove('hidden'); }
+                        if (s.announcement) { config.announcement = s.announcement; document.getElementById('admin-announcement-text').textContent = s.announcement; document.getElementById('home-announcement-marquee').textContent = s.announcement; }
+                        if (s.opStatus) { config.opStatus = s.opStatus; document.getElementById('op-status-banner').classList.toggle('hidden', String(s.opStatus).toLowerCase() !== 'tutup'); if (s.opMessage) document.getElementById('op-status-msg').textContent = s.opMessage; }
+                        if (s.rateBase) config.rateBase = Number(s.rateBase) || config.rateBase;
+                        if (s.rateKm) config.rateKm = Number(s.rateKm) || config.rateKm;
+                        if (s.driversList) { const dl = safeJsonParse(s.driversList, null); if (Array.isArray(dl)) { config.driversList = dl; localStorage.setItem('obb_cust_drivers', JSON.stringify(dl)); } }
+                        if (s.bannerSlides) { const bs = safeJsonParse(s.bannerSlides, null); if (Array.isArray(bs) && bs.length) renderBannerSlidesFromAdmin(bs); }
                     }
                 }
-                const remoteOrders = await (await fetch(api)).json();
-                if (Array.isArray(remoteOrders)) {
-                    cloudOrdersCache = remoteOrders;
-                    if (myOrders.length) {
-                        myOrders = myOrders.map(local => { const r = remoteOrders.find(x => x.id === local.id); return r ? { ...local, ...r, chatMessages: mergeChatMessages(parseChatMessages(local), parseChatMessages(r)) } : local; });
-                        safeSetItem('obb_my_orders', JSON.stringify(myOrders));
-                        if (hasCustSyncedOnce) {
-                            myOrders.forEach(o => {
-                                const msgs = parseChatMessages(o);
-                                const prevCount = lastCustChatCounts[o.id] || 0;
-                                if (msgs.length > prevCount) {
-                                    const lastMsg = msgs[msgs.length - 1];
-                                    if (lastMsg && lastMsg.sender !== 'customer' && activeCustChatOrderId !== o.id) {
-                                        playCustChatSound();
-                                        if ('vibrate' in navigator) navigator.vibrate([180, 80, 180]);
-                                        const senderLbl = lastMsg.sender === 'admin' ? 'Chat Admin' : `Chat ${o.driverName || 'Driver'}`;
-                                        showCustChatBanner(o.id, `${senderLbl} • ${o.id}`, lastMsg.text || 'Pesan baru');
-                                    }
-                                }
-                                lastCustChatCounts[o.id] = msgs.length;
-                            });
-                        } else {
-                            myOrders.forEach(o => { lastCustChatCounts[o.id] = parseChatMessages(o).length; });
+                const oRes = await fetch(api);
+                if (oRes.ok) {
+                    const remoteOrders = await oRes.json();
+                    if (Array.isArray(remoteOrders)) {
+                        cloudOrdersCache = remoteOrders;
+                        if (myOrders.length) {
+                            myOrders = myOrders.map(local => { const r = remoteOrders.find(x => x.id === local.id); return r ? { ...local, ...r, chatMessages: mergeChatMessages(parseChatMessages(local), parseChatMessages(r)) } : local; });
+                            localStorage.setItem('obb_my_orders', JSON.stringify(myOrders));
                         }
-                        hasCustSyncedOnce = true;
-                        if (activeCustChatOrderId) renderCustChatMessages();
+                        isCashUnlocked();
                     }
-                    isCashUnlocked();
-                    if (!document.getElementById('order-sheet').classList.contains('hidden')) checkCashEligibility();
-                    if (!document.getElementById('tab-activity').classList.contains('hidden')) renderActivityList();
                 }
             } catch (_) {}
-            renderDriverSummary(); updateActivityBadge();
+            renderDriverSummary();
+            updateActivityBadge();
+            if (trackingOrderId) {
+                const tracked = myOrders.find(x => x.id === trackingOrderId);
+                if (tracked) renderLiveTrackMap(tracked);
+            }
             if (!silent) showToast('Data disinkronkan!', 'success');
         }
 
