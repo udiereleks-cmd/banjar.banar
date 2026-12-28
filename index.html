@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ojek Banjar.Banar - Pelanggan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; background: #f1f5f9; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .fade-in { animation: fadeIn 0.25s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        #map-picker-container { height: 220px; width: 100%; border-radius: 1rem; z-index: 10; }
+        @keyframes marquee { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+        .animate-marquee { display: inline-block; white-space: nowrap; animation: marquee 18s linear infinite; }
+        .grab-shadow { box-shadow: 0 6px 20px -6px rgba(15, 23, 42, 0.12); }
+        .grab-icon-btn { transition: transform 0.15s ease; }
+        .grab-icon-btn:active { transform: scale(0.92); }
+        #promo-slides { transition: transform 0.9s cubic-bezier(0.25, 0.8, 0.25, 1); will-change: transform; }
+        #warung-info-list { scroll-behavior: smooth; }
+        .svc-bg-layer {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            transition: opacity 1.4s ease-in-out;
+            pointer-events: none;
+        }
+        .svc-bottom-scrim {
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.04) 0%, rgba(15, 23, 42, 0.25) 55%, rgba(15, 23, 42, 0.78) 100%);
+        }
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+        .skeleton-pulse {
+            background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+            background-size: 200% 100%;
+            animation: skeletonShimmer 1.4s ease-in-out infinite;
+        }
+        @keyframes skeletonShimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex justify-center min-h-screen overflow-x-hidden bg-slate-100">
+    <div class="w-full max-w-md bg-[#f8fafc] min-h-screen flex flex-col relative shadow-2xl pb-32 overflow-x-hidden">
+        <!-- HEADER GAYA GRAB -->
+        <header class="bg-gradient-to-r from-[#0f766e] via-[#0d9488] to-[#14b8a6] px-4 py-2.5 sticky top-0 z-30 text-white shadow-sm">
+            <div class="flex items-center justify-between gap-2.5">
+                <div class="min-w-0 flex-1">
+                    <h1 class="text-sm font-extrabold leading-tight truncate" id="greeting-text">Mau ke mana hari ini?</h1>
+                    <p class="text-[10px] text-teal-50/90 font-medium truncate" id="header-address">
+                        <i class="fa-solid fa-location-dot mr-1 text-amber-300"></i> Ketuk profil untuk simpan alamat
+                    </p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="requestLocationPermission(true)" id="btn-gps-perm" class="px-2.5 h-8 rounded-full bg-white/20 border border-white/40 text-white flex items-center gap-1 text-[10px] font-extrabold shadow-sm active:scale-95 transition" title="Izin Lokasi GPS">
+                        <i class="fa-solid fa-location-crosshairs text-amber-300 text-xs"></i>
+                        <span id="gps-perm-label">Izin Lokasi</span>
+                    </button>
+                    <button type="button" onclick="openProfileModal()" class="w-8 h-8 rounded-full bg-white/20 border border-white/50 text-white flex items-center justify-center shrink-0 shadow-sm active:scale-95 transition" title="Profil Saya">
+                        <i class="fa-solid fa-user text-xs"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div id="toast-box" class="fixed top-14 left-1/2 -translate-x-1/2 z-[90] w-[90%] max-w-sm pointer-events-none flex flex-col gap-2"></div>
+
+        <!-- TAB 1: BERANDA -->
+        <main id="tab-home" class="flex-1 px-4 pt-3 relative z-20 space-y-3.5 fade-in">
+            <div class="relative grab-shadow rounded-full bg-white border border-slate-100 flex items-center px-3 py-1">
+                <i class="fa-solid fa-magnifying-glass text-[#0d9488] text-sm ml-1.5 mr-2.5"></i>
+                <input id="quick-search-input" type="text" onkeydown="if(event.key==='Enter') quickSearchOrder()" placeholder="Cari tujuan, makanan, atau warung..." class="flex-1 py-2 bg-transparent text-xs font-medium text-slate-700 outline-none placeholder:text-slate-400">
+                <button type="button" onclick="quickSearchOrder()" class="px-3.5 py-1.5 bg-[#0d9488] hover:bg-[#0f766e] text-white text-[11px] font-bold rounded-full shadow-sm active:scale-95 transition">Pesan</button>
+            </div>
+
+            <!-- Chip Kategori Cepat -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                <button type="button" onclick="openOrderSheet('makanan', 'Titip Sarapan')" class="px-3 py-1 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-700 hover:border-[#0d9488] hover:text-[#0d9488] shrink-0 transition">Sarapan</button>
+                <button type="button" onclick="openOrderSheet('makanan', 'Titip Soto Banjar')" class="px-3 py-1 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-700 hover:border-[#0d9488] hover:text-[#0d9488] shrink-0 transition">Soto Banjar</button>
+                <button type="button" onclick="openOrderSheet('kurir', 'Antar Cepat')" class="px-3 py-1 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-700 hover:border-[#0d9488] hover:text-[#0d9488] shrink-0 transition">Antar Cepat</button>
+                <button type="button" onclick="openOrderSheet('laundry', 'Jemput Laundry')" class="px-3 py-1 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-700 hover:border-[#0d9488] hover:text-[#0d9488] shrink-0 transition">Laundry</button>
+            </div>
+
+            <div id="op-status-banner" class="hidden bg-red-50 border border-red-200 rounded-2xl p-3 text-xs text-red-800 flex items-start gap-2 shadow-sm">
+                <i class="fa-solid fa-triangle-exclamation text-red-600 mt-0.5 shrink-0"></i>
+                <div>
+                    <p class="font-extrabold">Layanan Sedang Tutup</p>
+                    <p class="text-[11px] mt-0.5" id="op-status-msg">Mohon maaf, layanan sedang tutup sementara.</p>
+                </div>
+            </div>
+
+            <!-- GRID 8 IKON LAYANAN DENGAN BACKGROUND GAMBAR 80% JELAS -->
+            <div class="relative overflow-hidden bg-slate-900 rounded-3xl p-4 grab-shadow border border-slate-200">
+                <div id="svc-bg-1" class="svc-bg-layer opacity-100" style="background-image:url('https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=900&q=80');"></div>
+                <div id="svc-bg-2" class="svc-bg-layer opacity-0"></div>
+                <div class="absolute inset-0 svc-bottom-scrim pointer-events-none"></div>
+
+                <div class="relative z-10 flex items-center justify-between mb-3 px-0.5">
+                    <span class="text-[11px] font-extrabold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">Pilih Layanan</span>
+                    <span id="svc-bg-badge" class="px-2 py-0.5 rounded-full bg-black/50 text-white text-[9px] font-extrabold transition-all">Ojek • Antar Jemput</span>
+                </div>
+
+                <div class="relative z-10 grid grid-cols-4 gap-y-4 gap-x-2 text-center">
+                    <button type="button" onclick="openOrderSheet('ojek')" class="grab-icon-btn flex flex-col items-center gap-1.5">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-50/95 text-emerald-600 flex items-center justify-center text-xl shadow-md border border-emerald-200"><i class="fa-solid fa-motorcycle"></i></div>
+                        <span class="text-[11px] font-extrabold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">Ojek</span>
+                    </button>
+                    <button type="button" onclick="openOrderSheet('makanan')" class="grab-icon-btn flex flex-col items-center gap-1.5">
+                        <div class="w-12 h-12 rounded-2xl bg-orange-50/95 text-orange-500 flex items-center justify-center text-xl shadow-md border border-orange-200"><i class="fa-solid fa-utensils"></i></div>
+                        <span class="text-[11px] font-extrabold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">Makanan</span>
+                    </button>
+                    <button type="button" onclick="openOrderSheet('belanja')" class="grab-icon-btn flex flex-col items-center gap-1.5">
+                        <div class="w-12 h-12 rounded-2xl bg-sky-50/95 text-sky-600 flex items-center justify-center text-xl shadow-md border border-sky-200"><i class="fa-solid fa-bag-shopping"></i></div>
+                        <span class="text-[11px] font-extrabold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">Belanja</span>
+                    </button>
+                    <button type="button" onclick="openOrderSheet('laundry')" class="grab-icon-btn flex flex-col items-center gap-1.5">
+                        <div class="w-12 h-12 rounded-2xl bg-purple-50/95 text-purple-600 flex items-center justify-center text-xl shadow-md border border-purple-200"><i class="fa-solid fa-shirt"></i></div>
+                        <span class="text-[11px] font-extrabold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">Laundry</span>
+                    </button>
+                    <button type="button" onclick="openOrderSheet('kurir')" class="grab-icon-btn flex flex-col items-center gap-1.5">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-50/95 text-amber-600 flex items-center justify-center text-xl shadow-md border border-amber-200"><i class="fa-solid fa-box"></i></div>
+                        <span class="text-[11px] font-extrabold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">Express</span>
+                    </button>
+                    <button type="button" onclick="openOrderSheet('jastip')" class="grab-icon-btn flex flex-col items-center gap-1.5">
+                        <div class="w-12 h-12 rounded-2xl bg-pink-50/95 text-pink-600 flex items-center justify-center text-xl shadow-md border border-pink-200"><i class="fa-solid fa-gift"></i></div>
+                        <span class="text-[11px] font-extrabold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">Jastip</span>
+                    </button>
+                    <button type="button" onclick="openOrderSheet('makanan')" class="grab-icon-btn flex flex-col items-center gap-1.5">
+                        <div class="w-12 h-12 rounded-2xl bg-rose-50/95 text-rose-500 flex items-center justify-center text-xl shadow-md border border-rose-200"><i class="fa-solid fa-bowl-food"></i></div>
+                        <span class="text-[11px] font-extrabold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">Kuliner</span>
+                    </button>
+                    <button type="button" onclick="chatAdminWA('Halo Admin Ojek Banjar.Banar, saya mau tanya/pesan.')" class="grab-icon-btn flex flex-col items-center gap-1.5">
+                        <div class="w-12 h-12 rounded-2xl bg-teal-50/95 text-teal-600 flex items-center justify-center text-xl shadow-md border border-teal-200"><i class="fa-brands fa-whatsapp"></i></div>
+                        <span class="text-[11px] font-extrabold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">Admin</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="openDriverStatusModal()" class="bg-white rounded-2xl p-3 grab-shadow border border-slate-100 text-left flex items-center gap-2.5 active:scale-[0.98] transition">
+                    <div class="w-9 h-9 rounded-xl bg-teal-50 text-[#0d9488] flex items-center justify-center shrink-0"><i class="fa-solid fa-motorcycle text-sm"></i></div>
+                    <div class="min-w-0">
+                        <p class="text-[10px] font-semibold text-slate-400">Driver Siap</p>
+                        <p class="text-sm font-extrabold text-slate-800 leading-tight tabular-nums"><span id="count-driver-ready">0</span> Online</p>
+                    </div>
+                </button>
+                <button type="button" onclick="openProfileModal()" class="bg-white rounded-2xl p-3 grab-shadow border border-slate-100 text-left flex items-center gap-2.5 active:scale-[0.98] transition">
+                    <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-house text-sm"></i></div>
+                    <div class="min-w-0">
+                        <p class="text-[10px] font-semibold text-slate-400">Alamat Rumah</p>
+                        <p class="text-xs font-extrabold text-slate-800 truncate leading-tight" id="card-my-address">Belum diatur</p>
+                    </div>
+                </button>
+            </div>
+
+            <div class="bg-teal-50 border border-teal-100 rounded-xl px-3 py-2 flex items-center gap-2 overflow-hidden">
+                <i class="fa-solid fa-bullhorn text-[#0d9488] text-xs shrink-0"></i>
+                <div class="overflow-hidden flex-1">
+                    <div id="home-announcement-marquee" class="animate-marquee text-[11px] font-semibold text-teal-900">
+                        Buka 07.00 – 22.00 WITA • Melayani area Banjarmasin Selatan • Order 1x QRIS, order selanjutnya otomatis bisa CASH! • Cepat, Aman & Amanah
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE BANNER PROMO -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between px-0.5">
+                    <h3 class="text-sm font-extrabold text-slate-800">Promo & Info Menarik</h3>
+                    <span class="text-[10px] font-bold text-[#0d9488]">Auto-slide</span>
+                </div>
+                <div class="relative overflow-hidden rounded-2xl h-32 bg-slate-900 grab-shadow" ontouchstart="pausePromoAuto()" ontouchend="resumePromoAuto()" onmouseenter="pausePromoAuto()" onmouseleave="resumePromoAuto()">
+                    <div id="promo-slides" class="flex h-full">
+                        <div class="min-w-full h-full relative flex items-center justify-between px-4 text-white overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=900&q=75" alt="Antar Jemput" class="absolute inset-0 w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-r from-[#0f766e]/90 via-[#0d9488]/70 to-transparent"></div>
+                            <div class="relative z-10 max-w-[75%]">
+                                <span class="px-2 py-0.5 rounded-full bg-amber-300 text-slate-900 text-[9px] font-extrabold uppercase">Promo</span>
+                                <h2 class="text-sm font-extrabold mt-1 leading-snug">Antar Jemput Cepat & Hemat!</h2>
+                                <p class="text-[10px] text-teal-50 mt-0.5">Area Banjarmasin Selatan & sekitarnya</p>
+                            </div>
+                        </div>
+                        <div class="min-w-full h-full relative flex items-center justify-between px-4 text-white overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=75" alt="Kuliner" class="absolute inset-0 w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-r from-orange-600/90 via-amber-700/70 to-transparent"></div>
+                            <div class="relative z-10 max-w-[75%]">
+                                <span class="px-2 py-0.5 rounded-full bg-white text-orange-700 text-[9px] font-extrabold uppercase">Kuliner</span>
+                                <h2 class="text-sm font-extrabold mt-1 leading-snug">Titip Soto Banjar & Jajanan</h2>
+                                <p class="text-[10px] text-orange-50 mt-0.5">Upload foto contoh pesanan biar makin pas</p>
+                            </div>
+                        </div>
+                        <div class="min-w-full h-full relative flex items-center justify-between px-4 text-white overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=900&q=75" alt="QRIS" class="absolute inset-0 w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-r from-slate-900/90 via-teal-900/70 to-transparent"></div>
+                            <div class="relative z-10 max-w-[75%]">
+                                <span class="px-2 py-0.5 rounded-full bg-emerald-400 text-slate-900 text-[9px] font-extrabold uppercase">QRIS & Cash</span>
+                                <h2 class="text-sm font-extrabold mt-1 leading-snug">Bayar Aman & Transparan</h2>
+                                <p class="text-[10px] text-slate-200 mt-0.5">Order pertama QRIS, berikutnya bisa Cash</p>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="prevSlide()" class="absolute left-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-black/30 text-white text-[10px] flex items-center justify-center"><i class="fa-solid fa-chevron-left"></i></button>
+                    <button type="button" onclick="nextSlide()" class="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-black/30 text-white text-[10px] flex items-center justify-center"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+                <div class="flex items-center justify-center gap-1.5" id="promo-dots">
+                    <button type="button" onclick="goSlide(0)" class="w-4 h-1.5 rounded-full bg-[#0d9488] transition-all"></button>
+                    <button type="button" onclick="goSlide(1)" class="w-1.5 h-1.5 rounded-full bg-slate-300 transition-all"></button>
+                    <button type="button" onclick="goSlide(2)" class="w-1.5 h-1.5 rounded-full bg-slate-300 transition-all"></button>
+                </div>
+            </div>
+
+            <!-- REKOMENDASI WARUNG TERDEKAT -->
+            <div class="space-y-2.5 pb-2">
+                <div class="flex items-center justify-between px-0.5">
+                    <h3 class="text-sm font-extrabold text-slate-800">Rekomendasi Warung Terdekat</h3>
+                    <button type="button" onclick="loadNearbyWarungByGPS(true)" class="text-[10px] font-bold text-[#0d9488] bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full active:scale-95 transition">
+                        <i class="fa-solid fa-location-crosshairs mr-1"></i><span id="warung-gps-label">Live GPS</span>
+                    </button>
+                </div>
+                <div id="warung-info-list" ontouchstart="pauseWarungAuto()" ontouchend="resumeWarungAuto()" onmouseenter="pauseWarungAuto()" onmouseleave="resumeWarungAuto()" class="flex gap-3 overflow-x-auto no-scrollbar pb-2 scroll-smooth"></div>
+            </div>
+        </main>
+
+        <!-- TAB 2: BAYAR QRIS -->
+        <main id="tab-pay" class="hidden flex-1 px-4 pt-3 relative z-20 space-y-3 fade-in">
+            <div class="bg-white rounded-3xl p-5 grab-shadow border border-slate-100 text-center space-y-3">
+                <span class="px-2.5 py-1 rounded-full bg-teal-50 text-[#0d9488] text-[10px] font-extrabold uppercase">Pembayaran Resmi</span>
+                <h2 class="text-base font-extrabold text-slate-800" id="pay-merchant-name">OJEK BANJAR.BANAR</h2>
+                <p class="text-[11px] text-slate-500">Scan barcode QRIS di bawah ini, lalu kirim bukti pembayaran ke WhatsApp Admin jika diperlukan.</p>
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex items-center justify-center min-h-[210px]">
+                    <img id="pay-qris-img" src="" class="max-w-[200px] max-h-[200px] rounded-xl object-contain hidden" alt="QRIS Admin">
+                    <div id="pay-qris-svg" class="text-slate-400 text-center space-y-2">
+                        <i class="fa-solid fa-qrcode text-6xl text-slate-300"></i>
+                        <p class="text-[11px]">QRIS Admin belum diatur.</p>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <button type="button" id="btn-download-qris" onclick="downloadQrisImage()" class="hidden flex-1 py-2.5 bg-teal-50 text-[#0d9488] font-bold rounded-xl text-xs"><i class="fa-solid fa-download mr-1"></i>Unduh QRIS</button>
+                    <button type="button" onclick="chatAdminWA('Halo Admin Ojek Banjar.Banar, saya sudah bayar via QRIS.')" class="flex-1 py-2.5 bg-green-600 text-white font-bold rounded-xl text-xs"><i class="fa-brands fa-whatsapp mr-1"></i>Konfirmasi Admin</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- TAB 3: AKTIVITAS -->
+        <main id="tab-activity" class="hidden flex-1 px-4 pt-3 relative z-20 space-y-3 fade-in">
+            <div class="bg-white rounded-2xl px-4 py-3 grab-shadow border border-slate-100 flex items-center justify-between">
+                <h2 class="text-sm font-extrabold text-slate-800">Aktivitas & Riwayat</h2>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="syncMyOrders(false)" class="px-2.5 py-1 bg-teal-50 text-[#0d9488] rounded-lg text-[10px] font-bold">Refresh</button>
+                    <button type="button" onclick="clearFinishedHistory()" class="px-2.5 py-1 bg-red-50 text-red-600 rounded-lg text-[10px] font-bold">Bersihkan</button>
+                </div>
+            </div>
+            <div id="activity-list" class="space-y-3 pb-2"></div>
+        </main>
+
+        <!-- TAB 4: INFO -->
+        <main id="tab-inbox" class="hidden flex-1 px-4 pt-3 relative z-20 space-y-3 fade-in">
+            <div class="bg-white rounded-3xl p-4 grab-shadow border border-slate-100 space-y-2.5 text-xs">
+                <h2 class="text-sm font-extrabold text-slate-800 flex items-center gap-1.5"><i class="fa-solid fa-bullhorn text-[#0d9488]"></i> Pengumuman Admin</h2>
+                <p id="admin-announcement-text" class="text-[11px] text-slate-600 leading-relaxed bg-teal-50/70 border border-teal-100 p-3 rounded-xl">Selamat datang di Ojek Banjar.Banar!</p>
+                <button type="button" onclick="chatAdminWA('Halo Admin Ojek Banjar.Banar, saya butuh bantuan.')" class="w-full py-2.5 bg-green-600 text-white font-bold rounded-xl text-xs"><i class="fa-brands fa-whatsapp mr-1"></i>Hubungi WhatsApp Admin</button>
+                <button type="button" onclick="showFloatingDownloadBanner()" class="w-full py-2.5 bg-teal-50 text-[#0d9488] border border-teal-200 font-bold rounded-xl text-xs"><i class="fa-solid fa-download mr-1"></i>Tampilkan Banner Download Aplikasi</button>
+            </div>
+        </main>
+
+        <!-- BANNER MELAYANG DOWNLOAD APLIKASI (GAYA TOKOPEDIA) -->
+        <div id="floating-download-banner" class="fixed bottom-16 left-1/2 -translate-x-1/2 w-[94%] max-w-[424px] bg-white/95 backdrop-blur border border-teal-200 rounded-2xl px-3 py-2.5 z-[34] shadow-2xl flex items-center gap-2.5 fade-in transition-all">
+            <button type="button" onclick="dismissFloatingDownloadBanner()" class="w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-[10px] shrink-0" title="Tutup">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0f766e] to-[#14b8a6] text-white flex items-center justify-center text-base shrink-0 shadow-sm">
+                <i class="fa-solid fa-motorcycle"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+                <p class="text-[11px] font-extrabold text-slate-800 leading-tight truncate">Aplikasi Ojek Banjar.Banar</p>
+                <p class="text-[9px] text-slate-500 truncate">Lebih cepat & hemat kuota (siap GitHub)</p>
+            </div>
+            <button type="button" onclick="downloadCustomerAppHtml()" class="px-3 py-1.5 rounded-xl bg-[#0d9488] hover:bg-[#0f766e] text-white text-[10px] font-extrabold shrink-0 shadow-sm active:scale-95 transition">
+                <i class="fa-solid fa-download mr-1"></i>Unduh
+            </button>
+        </div>
+
+        <!-- Mini-Bar Pesanan Aktif Menempel -->
+        <div id="active-order-minibar" class="hidden fixed bottom-16 left-1/2 -translate-x-1/2 w-[92%] max-w-[416px] bg-slate-900/95 text-white rounded-2xl px-3.5 py-2.5 z-30 shadow-2xl border border-teal-400/30 flex items-center justify-between gap-2 fade-in">
+            <div class="min-w-0">
+                <p class="text-[9px] font-extrabold uppercase tracking-wider text-teal-300" id="minibar-status">Order Aktif</p>
+                <p class="text-xs font-extrabold truncate" id="minibar-route">-</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" id="minibar-chat-btn" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[10px] font-bold">Chat</button>
+                <button type="button" id="minibar-wa-btn" class="px-2.5 py-1.5 rounded-xl bg-green-600 hover:bg-green-700 text-white text-[10px] font-extrabold"><i class="fa-brands fa-whatsapp mr-1"></i>WA</button>
+                <button type="button" id="minibar-track-btn" class="px-2.5 py-1.5 rounded-xl bg-[#14b8a6] hover:bg-[#0d9488] text-slate-950 text-[10px] font-extrabold">Pantau</button>
+            </div>
+        </div>
+
+        <!-- BOTTOM NAV -->
+        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-slate-200 px-2 py-2.5 flex items-center justify-around z-30 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+            <button type="button" onclick="switchBottomTab('home')" id="bnav-home" class="relative flex flex-col items-center gap-0.5 text-[#0d9488] font-extrabold w-1/4"><i class="fa-solid fa-house text-base"></i><span class="text-[10px]">Beranda</span></button>
+            <button type="button" onclick="switchBottomTab('pay')" id="bnav-pay" class="relative flex flex-col items-center gap-0.5 text-slate-400 font-semibold w-1/4"><i class="fa-solid fa-qrcode text-base"></i><span class="text-[10px]">Bayar</span></button>
+            <button type="button" onclick="switchBottomTab('activity')" id="bnav-activity" class="relative flex flex-col items-center gap-0.5 text-slate-400 font-semibold w-1/4"><i class="fa-solid fa-receipt text-base"></i><span id="nav-act-badge" class="hidden absolute -top-1 right-5 min-w-[16px] h-4 px-1 rounded-full bg-amber-400 text-slate-900 text-[9px] font-extrabold flex items-center justify-center">0</span><span class="text-[10px]">Aktivitas</span></button>
+            <button type="button" onclick="switchBottomTab('inbox')" id="bnav-inbox" class="relative flex flex-col items-center gap-0.5 text-slate-400 font-semibold w-1/4"><i class="fa-solid fa-bell text-base"></i><span class="text-[10px]">Info</span></button>
+        </nav>
+    </div>
+
+    <!-- MODAL BANTUAN IZIN LOKASI / BROWSER -->
+    <div id="gps-help-modal" class="fixed inset-0 bg-slate-900/70 z-[88] hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3 shadow-2xl fade-in text-xs">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-sm text-slate-800 flex items-center gap-1.5"><i class="fa-solid fa-location-crosshairs text-[#0d9488]"></i> Izin Lokasi GPS</h3>
+                <button type="button" onclick="closeGpsHelpModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-[11px] text-slate-600 leading-relaxed" id="gps-help-reason">Jika GPS gagal di browser HP (terutama saat dibuka dari WhatsApp/WebView), ikuti langkah cepat ini:</p>
+            <ol class="list-decimal list-inside space-y-1.5 text-[11px] text-slate-700 bg-teal-50/70 border border-teal-100 rounded-2xl p-3">
+                <li>Aktifkan <b>Lokasi / GPS</b> di pengaturan HP.</li>
+                <li>Ketuk ikon gembok/pengaturan di address bar lalu izinkan <b>Lokasi</b> (jika terblokir, pop-up tidak bisa muncul otomatis).</li>
+                <li>Untuk GitHub Pages (`https://`), buka tautan ini di <b>Chrome / Safari</b>. Jika masih file lokal (`file://`), salin link lalu buka via hosting/HTTPS.</li>
+            </ol>
+            <div class="flex gap-2 pt-1">
+                <button type="button" onclick="closeGpsHelpModal(); requestLocationPermission(true);" class="flex-1 py-2.5 bg-[#0d9488] text-white font-extrabold rounded-xl">Coba Lagi GPS</button>
+                <button type="button" onclick="openInExternalBrowser()" class="flex-1 py-2.5 bg-slate-900 text-white font-bold rounded-xl"><i class="fa-brands fa-chrome mr-1"></i>Salin / Buka</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ORDER -->
+    <div id="order-sheet" class="fixed inset-0 bg-slate-900/60 z-[50] hidden items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="relative bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-4 max-h-[92vh] overflow-y-auto space-y-3 shadow-2xl fade-in">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                <h3 id="sheet-title" class="font-extrabold text-sm text-slate-800">Pesan Ojek</h3>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="toggleGuideNotepad()" class="px-2.5 py-1 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-[10px] flex items-center gap-1 shadow-sm transition">
+                        <i class="fa-solid fa-note-sticky"></i> Cara Isi
+                    </button>
+                    <button type="button" onclick="closeOrderSheet()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+
+            <!-- NOTEPAD MELAYANG CARA ISI SESUAI LAYANAN -->
+            <div id="service-guide-notepad" class="hidden sticky top-0 z-[35] bg-amber-50/95 backdrop-blur border-2 border-amber-300 rounded-2xl p-3 shadow-xl space-y-2 text-xs fade-in">
+                <div class="flex items-center justify-between gap-2">
+                    <p class="font-extrabold text-amber-950 text-[11px] flex items-center gap-1.5">
+                        <i class="fa-solid fa-note-sticky text-amber-600"></i>
+                        <span id="guide-notepad-title">Notepad Cara Isi</span>
+                    </p>
+                    <button type="button" onclick="toggleGuideNotepad(false)" class="px-2 py-0.5 rounded-lg bg-amber-200/80 text-amber-950 font-bold text-[10px]">Tutup</button>
+                </div>
+                <ol id="guide-notepad-steps" class="list-decimal list-inside space-y-1 text-[11px] text-amber-950/90 leading-snug"></ol>
+                <div class="flex items-center justify-between gap-2 pt-1 border-t border-amber-200/80">
+                    <span id="guide-notepad-sample" class="text-[10px] text-amber-800 italic truncate"></span>
+                    <button type="button" onclick="applyGuideSampleToNotes()" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-[10px] shrink-0">Isi Contoh</button>
+                </div>
+            </div>
+
+            <form id="order-form" onsubmit="submitOrder(event)" class="space-y-3 text-xs">
+                <div class="grid grid-cols-2 gap-2">
+                    <input id="cust-name" required placeholder="Nama Kamu" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none">
+                    <input id="cust-phone" required type="tel" oninput="checkCashEligibility()" placeholder="No. WA (08...)" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none">
+                </div>
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <label id="label-pickup" class="text-[10px] font-bold text-slate-600 uppercase">Lokasi Jemput / Warung</label>
+                        <div class="flex gap-1.5">
+                            <button type="button" onclick="useMyGPS('pickup')" class="text-[10px] font-bold text-[#0d9488] bg-teal-50 px-2 py-0.5 rounded-lg"><i class="fa-solid fa-location-crosshairs mr-1"></i>GPS</button>
+                            <button type="button" onclick="openMapPicker('pickup')" class="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-lg"><i class="fa-solid fa-map-pin mr-1"></i>Peta</button>
+                        </div>
+                    </div>
+                    <input id="cust-pickup" required placeholder="Lokasi Jemput / Nama Warung" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-[#0d9488]">
+                    <p id="pickup-coord-text" class="text-[9px] text-slate-400 hidden"><i class="fa-solid fa-check-circle text-emerald-500 mr-1"></i>Titik tersimpan</p>
+                </div>
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <label id="label-dropoff" class="text-[10px] font-bold text-slate-600 uppercase">Alamat Antar Tujuan</label>
+                        <div class="flex gap-1.5">
+                            <button type="button" onclick="useMyGPS('dropoff')" class="text-[10px] font-bold text-[#0d9488] bg-teal-50 px-2 py-0.5 rounded-lg"><i class="fa-solid fa-location-crosshairs mr-1"></i>GPS</button>
+                            <button type="button" onclick="openMapPicker('dropoff')" class="text-[10px] font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded-lg"><i class="fa-solid fa-map-pin mr-1"></i>Peta</button>
+                        </div>
+                    </div>
+                    <input id="cust-dropoff" required placeholder="Alamat Antar Tujuan" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-[#0d9488]">
+                    <p id="dropoff-coord-text" class="text-[9px] text-slate-400 hidden"><i class="fa-solid fa-check-circle text-emerald-500 mr-1"></i>Titik tersimpan</p>
+                </div>
+                <div>
+                    <label class="text-[10px] font-bold text-slate-600 uppercase block mb-1">Patokan / RT / No. Rumah / Warna Pagar</label>
+                    <input id="cust-landmark" placeholder="Cth: RT 04 No. 12, depan musala, pagar hitam" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-[#0d9488]">
+                </div>
+                <button type="button" id="btn-preview-gmaps" onclick="openGoogleMapsRoute(pickupCoords, dropoffCoords)" class="hidden w-full py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-xl font-bold text-[11px] flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-route"></i> Lihat Rute di Google Maps
+                </button>
+                <textarea id="cust-notes" rows="2" placeholder="Catatan / Detail Pesanan (Opsional)" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none"></textarea>
+                <div class="space-y-1.5">
+                    <label class="cursor-pointer w-full flex items-center justify-center gap-2 py-2.5 px-3 bg-slate-50 hover:bg-teal-50 border border-dashed border-slate-300 rounded-xl text-slate-600 font-bold">
+                        <i class="fa-solid fa-camera"></i><span>Upload Foto Contoh Pesanan (Opsional)</span>
+                        <input type="file" accept="image/*" onchange="handleOrderPhoto(event)" class="hidden">
+                    </label>
+                    <div id="order-photo-preview-wrap" class="hidden flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
+                        <img id="order-photo-preview" src="" class="w-12 h-12 rounded-lg object-cover border" alt="Preview">
+                        <span class="text-[10px] text-slate-600 flex-1">Foto terkompresi siap dikirim</span>
+                        <button type="button" onclick="removeOrderPhoto()" class="text-red-500 text-xs font-bold px-2">Hapus</button>
+                    </div>
+                </div>
+                <div class="bg-teal-50 border border-teal-200 rounded-2xl p-3.5 flex items-center justify-between">
+                    <div>
+                        <p class="text-[10px] font-bold text-teal-700 uppercase">Estimasi Ongkir</p>
+                        <p class="text-lg font-extrabold text-[#0f766e] tabular-nums" id="sheet-price">Rp 12.000</p>
+                        <p class="text-[10px] text-teal-700/80 font-medium mt-0.5 tabular-nums" id="sheet-price-breakdown">Dasar Rp 6.000 + (3 km × Rp 2.000)</p>
+                    </div>
+                    <div class="text-right">
+                        <label class="text-[10px] font-bold text-slate-500 block mb-0.5">Jarak (km)</label>
+                        <input id="cust-dist" type="number" min="1" max="50" step="0.1" value="3" oninput="updateSheetPrice()" class="w-16 text-center font-extrabold py-1.5 bg-white border border-teal-300 rounded-lg text-sm tabular-nums">
+                    </div>
+                </div>
+                <div class="space-y-1.5">
+                    <label class="font-bold text-slate-600 block">Metode Pembayaran</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="selectPayMethod('QRIS')" id="btn-pay-qris" class="py-2.5 px-3 rounded-xl border-2 border-[#0d9488] bg-teal-50 text-[#0d9488] font-extrabold text-xs flex items-center justify-center gap-1.5"><i class="fa-solid fa-qrcode"></i> QRIS</button>
+                        <button type="button" onclick="selectPayMethod('CASH')" id="btn-pay-cash" class="py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-500 font-bold text-xs flex items-center justify-center gap-1.5"><i class="fa-solid fa-money-bill-wave"></i> CASH</button>
+                    </div>
+                    <p id="pay-rule-note" class="text-[10px] text-amber-700 font-semibold leading-relaxed hidden"><i class="fa-solid fa-lock mr-1"></i> Order pertama wajib <b>QRIS</b> dulu. Setelah 1 pesanan <b>Selesai</b>, fitur <b>CASH</b> otomatis terbuka!</p>
+                </div>
+                <button type="submit" id="btn-submit-order" class="w-full py-3.5 bg-[#0d9488] hover:bg-[#0f766e] disabled:opacity-60 disabled:cursor-not-allowed text-white font-extrabold rounded-2xl shadow-md">Kirim Pesanan Sekarang</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL PETA PICKER -->
+    <div id="map-picker-modal" class="fixed inset-0 bg-slate-900/70 z-[70] hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-4 space-y-3 shadow-2xl fade-in text-xs">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-sm text-slate-800" id="map-picker-title">Pilih Titik Lokasi</h3>
+                <button type="button" onclick="closeMapPicker()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="flex gap-1.5">
+                <input id="map-search-input" type="text" onkeydown="if(event.key==='Enter'){ event.preventDefault(); searchAddressOnMap(); }" placeholder="Cari jalan, warung, atau area..." class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl outline-none text-[11px]">
+                <button type="button" onclick="searchAddressOnMap()" id="btn-map-search" class="px-3 py-2 bg-[#0d9488] text-white font-bold rounded-xl text-[11px] shrink-0">Cari</button>
+            </div>
+            <div id="map-picker-container" class="border border-slate-200 shadow-inner"></div>
+            <div class="flex gap-2">
+                <button type="button" onclick="closeMapPicker()" class="flex-1 py-2.5 bg-slate-100 text-slate-600 font-bold rounded-xl">Batal</button>
+                <button type="button" onclick="confirmMapPicker()" class="flex-1 py-2.5 bg-[#0d9488] text-white font-extrabold rounded-xl shadow">Gunakan Titik Ini</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PROFIL -->
+    <div id="profile-modal" class="fixed inset-0 bg-slate-900/60 z-[60] hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3 shadow-2xl fade-in text-xs">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-sm text-slate-800">Profil Saya</h3>
+                <button type="button" onclick="closeProfileModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <input id="prof-name" placeholder="Nama Lengkap" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-[#0d9488]">
+            <input id="prof-phone" type="tel" placeholder="No. WhatsApp (08...)" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-[#0d9488]">
+            <textarea id="prof-address" rows="2" placeholder="Alamat Lengkap Rumah" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-[#0d9488]"></textarea>
+            <input id="prof-landmark" placeholder="Patokan / RT / Warna Pagar (Cth: RT 04, pagar hitam)" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-[#0d9488]">
+            <button type="button" onclick="saveUserProfile()" class="w-full py-2.5 bg-[#0d9488] text-white font-extrabold rounded-xl shadow">Simpan Profil</button>
+        </div>
+    </div>
+
+    <!-- MODAL STATUS DRIVER -->
+    <div id="driver-status-modal" class="fixed inset-0 bg-slate-900/60 z-[65] hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3 shadow-2xl fade-in text-xs max-h-[85vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-sm text-slate-800">Daftar Driver</h3>
+                <button type="button" onclick="closeDriverStatusModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="driver-status-list" class="space-y-2"></div>
+        </div>
+    </div>
+
+    <!-- MODAL LACAK DRIVER LIVE -->
+    <div id="live-track-modal" class="fixed inset-0 bg-slate-900/70 z-[80] hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-4 space-y-3 shadow-2xl fade-in text-xs">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="font-extrabold text-sm text-slate-800" id="track-title">Pantau Pergerakan Driver</h3>
+                    <p class="text-[10px] text-emerald-600 font-semibold" id="track-subtitle">Memperbarui otomatis setiap 15 detik</p>
+                </div>
+                <button type="button" onclick="closeLiveTrack()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="live-track-map" class="h-64 w-full rounded-2xl border border-slate-200 shadow-inner"></div>
+            <div class="flex gap-2">
+                <button type="button" onclick="syncMyOrders(false)" class="flex-1 py-2.5 bg-teal-50 text-[#0d9488] font-bold rounded-xl"><i class="fa-solid fa-rotate mr-1"></i>Refresh</button>
+                <button type="button" onclick="closeLiveTrack()" class="flex-1 py-2.5 bg-slate-100 text-slate-600 font-bold rounded-xl">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CHAT DRIVER (2 ALTERNATIF: CHAT APP & WA DRIVER) -->
+    <div id="cust-chat-modal" class="fixed inset-0 bg-slate-900/70 z-[85] hidden items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl flex flex-col max-h-[85vh] shadow-2xl fade-in text-xs overflow-hidden">
+            <div class="bg-[#0d9488] text-white px-4 py-3 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <h3 class="font-extrabold text-sm truncate" id="cust-chat-title">Chat Driver</h3>
+                    <p class="text-[10px] text-teal-100">Diskusi harga lebih mudah via WhatsApp</p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="cust-chat-wa-btn" onclick="chatDriverWA(activeCustChatOrderId)" class="px-2.5 py-1.5 rounded-full bg-green-500 hover:bg-green-600 text-white font-extrabold text-[10px] flex items-center gap-1 shadow">
+                        <i class="fa-brands fa-whatsapp"></i> WA Driver
+                    </button>
+                    <button type="button" onclick="closeCustChat()" class="w-8 h-8 rounded-full bg-white/20 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+            <div class="bg-emerald-50 border-b border-emerald-100 px-3 py-1.5 text-[10px] text-emerald-800 flex items-center gap-1.5">
+                <i class="fa-solid fa-shield-halved text-emerald-600"></i>
+                <span>Driver tidak melihat No. WA Anda sebelum Anda chat WA duluan.</span>
+            </div>
+            <div id="cust-chat-messages" class="flex-1 overflow-y-auto p-3 space-y-2 bg-slate-50 min-h-[240px]"></div>
+            <form onsubmit="sendCustChat(event)" class="p-3 bg-white border-t border-slate-100 flex gap-2">
+                <input id="cust-chat-input" type="text" placeholder="Ketik pesan ke driver..." class="flex-1 px-3 py-2.5 bg-slate-100 rounded-xl outline-none focus:ring-2 focus:ring-[#0d9488]">
+                <button type="submit" class="px-4 py-2.5 bg-[#0d9488] hover:bg-[#0f766e] text-white font-extrabold rounded-xl shrink-0"><i class="fa-solid fa-paper-plane"></i></button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL PENILAIAN -->
+    <div id="rating-modal" class="fixed inset-0 bg-slate-900/70 z-[85] hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-xs rounded-3xl p-5 space-y-3 text-center shadow-2xl fade-in text-xs">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-sm text-slate-800">Beri Nilai Layanan</h3>
+                <button type="button" onclick="closeRatingModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-xs"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-[11px] text-slate-500" id="rating-order-info">Bagaimana pengalaman orderanmu?</p>
+            <div id="rating-stars" class="flex items-center justify-center gap-2 text-3xl py-1">
+                <button type="button" onclick="setRatingStar(1)" class="text-slate-300 transition-transform active:scale-110"><i class="fa-solid fa-star"></i></button>
+                <button type="button" onclick="setRatingStar(2)" class="text-slate-300 transition-transform active:scale-110"><i class="fa-solid fa-star"></i></button>
+                <button type="button" onclick="setRatingStar(3)" class="text-slate-300 transition-transform active:scale-110"><i class="fa-solid fa-star"></i></button>
+                <button type="button" onclick="setRatingStar(4)" class="text-slate-300 transition-transform active:scale-110"><i class="fa-solid fa-star"></i></button>
+                <button type="button" onclick="setRatingStar(5)" class="text-slate-300 transition-transform active:scale-110"><i class="fa-solid fa-star"></i></button>
+            </div>
+            <textarea id="rating-comment" rows="2" placeholder="Tulis ulasan singkat (opsional)..." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-[#0d9488]"></textarea>
+            <button type="button" onclick="submitRating()" class="w-full py-2.5 bg-[#0d9488] text-white font-extrabold rounded-xl shadow">Kirim Penilaian</button>
+        </div>
+    </div>
+
+    <script>
+        const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwYW5aoxO7mbcCH3L81MOoPcB_tpiSiiH_Ack7KtDNawyHppgSfbVKww7VQlvc6VyI/exec';
+        const DEFAULT_ADMIN_WA = '6281234567890';
+        const DEFAULT_CENTER = [-3.3375, 114.5905];
+        const SERVICE_META = {
+            ojek: { title: 'Ojek / Antar Jemput', pickupLabel: 'Titik Jemput Kamu', dropoffLabel: 'Tujuan Antar', guideTitle: 'Notepad Cara Isi • Antar Jemput', steps: ['Tekan tombol GPS atau Peta untuk mengunci titik jemput & tujuan.', 'Pastikan jarak (km) sesuai rute agar estimasi ongkir tepat.', 'Tulis patokan rumah/pagar di catatan bila perlu.'], sample: 'Jemput depan pagar rumah, pakai helm.' },
+            makanan: { title: 'Beli Makanan', pickupLabel: 'Nama Warung / Tempat Makan', dropoffLabel: 'Alamat Antar Makanan', guideTitle: 'Notepad Cara Isi • Beli Makanan', steps: ['Isi nama warung/kuliner pada kolom Jemput.', 'Tulis menu, porsi, dan tingkat pedas di Catatan.', 'Upload foto contoh menu jika ingin lebih akurat.'], sample: '2 porsi soto banjar, pisah kuah, tidak pedas.' },
+            belanja: { title: 'Titip Belanja', pickupLabel: 'Toko / Pasar / Swalayan', dropoffLabel: 'Alamat Antar Belanjaan', guideTitle: 'Notepad Cara Isi • Titip Belanja', steps: ['Cantumkan nama toko/pasar dan lokasi pengantaran.', 'Rinci merek, ukuran, serta batas harga di Catatan.', 'Siapkan pembayaran QRIS/Cash sesuai ketentuan.'], sample: 'Beras 5 kg merk lokal + minyak goreng 1L.' },
+            laundry: { title: 'Laundry Alhajj', pickupLabel: 'Alamat Jemput Cucian', dropoffLabel: 'Tujuan Laundry / Antar Kembali', guideTitle: 'Notepad Cara Isi • Laundry', steps: ['Tentukan titik jemput pakaian kotor dan tujuan laundry.', 'Tulis perkiraan berat/jumlah kantong & paket (cuci/setrika).', 'Tambahkan catatan khusus untuk bahan sensitif.'], sample: '1 tas kresek pakaian harian, cuci lipat.' },
+            kurir: { title: 'Express / Kirim Barang', pickupLabel: 'Alamat Pengirim / Jemput Paket', dropoffLabel: 'Alamat Penerima', guideTitle: 'Notepad Cara Isi • Express', steps: ['Isi lokasi pengirim dan alamat penerima secara jelas.', 'Sebutkan jenis barang & perkiraan ukuran di Catatan.', 'Infokan bila barang mudah pecah/perlu hati-hati.'], sample: 'Dokumen & kunci rumah, titip ke satpam.' },
+            jastip: { title: 'Jastip Khusus', pickupLabel: 'Lokasi Titipan / Outlet', dropoffLabel: 'Alamat Antar Jastip', guideTitle: 'Notepad Cara Isi • Jastip Khusus', steps: ['Tulis nama tempat/outlet dan alamat pengantaran.', 'Sertakan detail barang, varian, dan opsi cadangan.', 'Gunakan upload foto agar driver mudah mengenali.'], sample: 'Beli roti cokelat 2 box, jika habis ganti keju.' }
+        };
+        let SERVICE_BGS = [
+            { key: 'ojek', label: 'Ojek • Antar Jemput', img: 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=900&q=80' },
+            { key: 'makanan', label: 'Makanan & Kuliner', img: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80' },
+            { key: 'belanja', label: 'Titip Belanja', img: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=900&q=80' },
+            { key: 'laundry', label: 'Laundry Alhajj', img: 'https://images.unsplash.com/photo-1545173168-9f1947eebb7f?auto=format&fit=crop&w=900&q=80' },
+            { key: 'kurir', label: 'Express • Kirim Barang', img: 'https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=900&q=80' },
+            { key: 'jastip', label: 'Jastip Khusus', img: 'https://images.unsplash.com/photo-1513885535751-8b9238bd345a?auto=format&fit=crop&w=900&q=80' }
+        ];
+        try { const cachedBgs = JSON.parse(localStorage.getItem('obb_cust_service_bgs') || 'null'); if (Array.isArray(cachedBgs) && cachedBgs.length > 0) SERVICE_BGS = cachedBgs; } catch (_) {}
+        let svcBgIdx = 0, svcBgFront = 1;
+
+        function compressImageFile(file, maxWidth = 800, quality = 0.65) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('Gagal membaca file'));
+                reader.onload = ev => {
+                    const img = new Image();
+                    img.onerror = () => resolve(ev.target.result);
+                    img.onload = () => {
+                        const scale = Math.min(1, maxWidth / (img.width || maxWidth));
+                        const w = Math.max(1, Math.round(img.width * scale));
+                        const h = Math.max(1, Math.round(img.height * scale));
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function syncFloatingDownloadBannerPosition() {
+            const banner = document.getElementById('floating-download-banner');
+            const minibar = document.getElementById('active-order-minibar');
+            if (!banner) return;
+            const dismissed = localStorage.getItem('obb_dl_banner_dismissed') === 'true';
+            banner.classList.toggle('hidden', dismissed);
+            banner.classList.toggle('flex', !dismissed);
+            if (!dismissed) {
+                const hasActiveBar = minibar && !minibar.classList.contains('hidden');
+                banner.style.bottom = hasActiveBar ? '128px' : '64px';
+            }
+        }
+        function dismissFloatingDownloadBanner() {
+            localStorage.setItem('obb_dl_banner_dismissed', 'true');
+            syncFloatingDownloadBannerPosition();
+        }
+        function showFloatingDownloadBanner() {
+            localStorage.removeItem('obb_dl_banner_dismissed');
+            syncFloatingDownloadBannerPosition();
+            showToast('Banner download ditampilkan kembali!', 'info');
+        }
+        function downloadCustomerAppHtml() {
+            try {
+                const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'index.html';
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+                showToast('File index.html siap di-upload ke GitHub!', 'success');
+            } catch (_) {
+                showToast('Gagal mengunduh file HTML.', 'error');
+            }
+        }
+
+        function startServiceBgCrossfade() {
+            setInterval(() => {
+                const homeTab = document.getElementById('tab-home');
+                if (homeTab && homeTab.classList.contains('hidden')) return;
+                const el1 = document.getElementById('svc-bg-1'), el2 = document.getElementById('svc-bg-2'), badge = document.getElementById('svc-bg-badge');
+                if (!el1 || !el2) return;
+                svcBgIdx = (svcBgIdx + 1) % SERVICE_BGS.length;
+                const next = SERVICE_BGS[svcBgIdx];
+                if (svcBgFront === 1) { el2.style.backgroundImage = `url('${next.img}')`; el2.style.opacity = '1'; el1.style.opacity = '0'; svcBgFront = 2; }
+                else { el1.style.backgroundImage = `url('${next.img}')`; el1.style.opacity = '1'; el2.style.opacity = '0'; svcBgFront = 1; }
+                if (badge) badge.textContent = next.label;
+            }, 4000);
+        }
+
+        let config = { apiUrl: DEFAULT_API_URL, adminWa: DEFAULT_ADMIN_WA, qrisName: 'OJEK BANJAR.BANAR', qrisUrl: '', announcement: '', opStatus: 'buka', opMessage: '', rateBase: 6000, rateKm: 2000, driversList: [] };
+        try { const cachedDrivers = JSON.parse(localStorage.getItem('obb_cust_drivers') || '[]'); if (Array.isArray(cachedDrivers) && cachedDrivers.length) config.driversList = cachedDrivers; } catch (_) {}
+        let userProfile = JSON.parse(localStorage.getItem('obb_user_profile') || '{"name":"","phone":"","address":""}');
+        let myOrders = JSON.parse(localStorage.getItem('obb_my_orders') || '[]');
+        let currentService = 'ojek', currentSlide = 0, selectedPayMethod = 'QRIS', tempOrderPhoto = '';
+        let pickupCoords = null, dropoffCoords = null, mapPickerMode = 'pickup', leafletMap = null, leafletMarker = null, pickerOtherLayer = null, tempPickedLatLng = null;
+
+        let promoPaused = false, warungPaused = false, promoResumeTimer = null, warungResumeTimer = null;
+        function pausePromoAuto() { promoPaused = true; if (promoResumeTimer) clearTimeout(promoResumeTimer); }
+        function resumePromoAuto() { if (promoResumeTimer) clearTimeout(promoResumeTimer); promoResumeTimer = setTimeout(() => { promoPaused = false; }, 3500); }
+        function pauseWarungAuto() { warungPaused = true; if (warungResumeTimer) clearTimeout(warungResumeTimer); }
+        function resumeWarungAuto() { if (warungResumeTimer) clearTimeout(warungResumeTimer); warungResumeTimer = setTimeout(() => { warungPaused = false; }, 3500); }
+
+        function startSmoothAutoSlides() {
+            setInterval(() => { if (promoPaused || document.getElementById('tab-home')?.classList.contains('hidden')) return; nextSlide(); }, 4200);
+            setInterval(() => {
+                if (warungPaused || document.getElementById('tab-home')?.classList.contains('hidden')) return;
+                const el = document.getElementById('warung-info-list'); if (!el) return;
+                const maxScroll = el.scrollWidth - el.clientWidth;
+                if (maxScroll <= 10) return;
+                if (el.scrollLeft >= maxScroll - 12) el.scrollTo({ left: 0, behavior: 'smooth' });
+                else el.scrollBy({ left: 182, behavior: 'smooth' });
+            }, 3800);
+        }
+
+        function calcDistKm(lat1, lng1, lat2, lng2) {
+            const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lng2 - lng1) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+
+        const WARUNG_IMAGES = [
+            'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=400&q=80',
+            'https://images.unsplash.com/photo-1596797038530-2c107229654b?auto=format&fit=crop&w=400&q=80',
+            'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=400&q=80',
+            'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=400&q=80',
+            'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=400&q=80',
+            'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=400&q=80'
+        ];
+
+        const FALLBACK_WARUNG = [
+            { name: 'Warung Nyaman', area: 'Kelayan Dalam • 07-21', rating: '★ 4.7', lat: -3.3342, lng: 114.5965, img: WARUNG_IMAGES[0] },
+            { name: 'Soto Banjar Bang Amat', area: 'Banua Anyar • 08-21', rating: '★ 4.9', lat: -3.3182, lng: 114.6104, img: WARUNG_IMAGES[1] },
+            { name: 'Nasi Kuning & Lontong', area: 'Pemurus Dalam • 06-22', rating: '★ 4.8', lat: -3.3460, lng: 114.6020, img: WARUNG_IMAGES[2] },
+            { name: 'Warung Makan Pekauman', area: 'Pekauman • 08-20', rating: '★ 4.6', lat: -3.3395, lng: 114.5880, img: WARUNG_IMAGES[3] },
+            { name: 'Pentol & Gorengan Mas Jo', area: 'A. Yani Km 4 • 10-22', rating: '★ 4.7', lat: -3.3410, lng: 114.6095, img: WARUNG_IMAGES[4] },
+            { name: 'Es Teh & Kopi Banjar', area: 'Teluk Dalam • 09-23', rating: '★ 4.8', lat: -3.3290, lng: 114.5850, img: WARUNG_IMAGES[5] }
+        ];
+
+        function renderWarungCards(items) {
+            const listEl = document.getElementById('warung-info-list');
+            if (!listEl || !Array.isArray(items) || !items.length) return;
+            listEl.innerHTML = items.map((p, i) => {
+                const safeName = String(p.name || 'Warung').replace(/'/g, "\\'");
+                const badge = p.badge || p.rating || '★ 4.7';
+                const sub = p.area || p.type || 'Mitra Lokal';
+                const img = p.img || WARUNG_IMAGES[i % WARUNG_IMAGES.length];
+                const lat = p.lat ?? DEFAULT_CENTER[0];
+                const lng = p.lng ?? DEFAULT_CENTER[1];
+                return `<div onclick="openOrderSheet('makanan', 'Titip beli di ${safeName}', '${safeName}', ${lat}, ${lng})" class="min-w-[170px] bg-white rounded-2xl overflow-hidden grab-shadow border border-slate-100 cursor-pointer shrink-0 active:scale-[0.98] transition">
+                    <div class="relative h-24">
+                        <img src="${img}" alt="${safeName}" class="w-full h-full object-cover">
+                        <span class="absolute top-2 left-2 bg-white/95 text-slate-800 text-[9px] font-extrabold px-1.5 py-0.5 rounded-md shadow">${badge}</span>
+                    </div>
+                    <div class="p-2.5">
+                        <p class="text-xs font-extrabold text-slate-800 truncate">${p.name}</p>
+                        <p class="text-[10px] text-slate-500 truncate mt-0.5">${sub}</p>
+                        <div class="flex items-center justify-between mt-2">
+                            <span class="text-[10px] font-extrabold text-[#0d9488]">Titip Beli</span>
+                            <button type="button" onclick="openWarungMap(${lat}, ${lng}, '${safeName}', event)" class="text-[9px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">Maps</button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function setGpsPermBadge(stateText) {
+            const lbl = document.getElementById('gps-perm-label');
+            if (lbl) lbl.textContent = stateText;
+        }
+        function openGpsHelpModal(reasonText) {
+            const r = document.getElementById('gps-help-reason');
+            if (r && reasonText) r.textContent = reasonText;
+            const m = document.getElementById('gps-help-modal');
+            if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+        }
+        function closeGpsHelpModal() {
+            const m = document.getElementById('gps-help-modal');
+            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+        }
+        function openInExternalBrowser() {
+            const url = window.location.href;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).catch(() => {});
+            }
+            if (window.location.protocol === 'file:') {
+                showToast('File lokal (file://) tidak bisa dibuka langsung oleh browser eksternal. Upload ke GitHub Pages (https://) lalu salin link-nya.', 'error');
+                return;
+            }
+            if (/android/i.test(navigator.userAgent) && window.location.protocol === 'https:') {
+                const intentUrl = 'intent://' + url.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.android.chrome;end';
+                window.location.href = intentUrl;
+                setTimeout(() => showToast('Link disalin. Jika tidak terbuka, tempel di Chrome.', 'info'), 900);
+                return;
+            }
+            const win = window.open(url, '_blank', 'noopener,noreferrer');
+            if (!win) {
+                showToast('Link disalin ke clipboard. Tempel di Chrome atau Safari.', 'info');
+            }
+        }
+        function requestLocationPermission(showModalOnError = true) {
+            if (!navigator.geolocation) {
+                setGpsPermBadge('GPS Off');
+                if (showModalOnError) openGpsHelpModal('Browser ini tidak mendukung GPS.');
+                return;
+            }
+            const finishRequest = (isDenied) => {
+                if (isDenied) {
+                    setGpsPermBadge('Blokir');
+                    const msg = 'Izin lokasi diblokir di browser. Pop-up izin tidak bisa muncul otomatis lagi—buka ikon gembok/pengaturan situs lalu izinkan Lokasi.';
+                    showToast(msg, 'error');
+                    if (showModalOnError) openGpsHelpModal(msg);
+                    return;
+                }
+                setGpsPermBadge('Minta...');
+                navigator.geolocation.getCurrentPosition(
+                    () => {
+                        setGpsPermBadge('GPS Aktif');
+                        showToast('Izin lokasi aktif! Memperbarui warung terdekat...', 'success');
+                        loadNearbyWarungByGPS(true);
+                    },
+                    err => {
+                        const denied = err && err.code === 1;
+                        setGpsPermBadge(denied ? 'Blokir' : 'Izin Lokasi');
+                        const msg = denied
+                            ? 'Izin lokasi diblokir di browser. Aktifkan lewat ikon gembok/pengaturan situs.'
+                            : 'Sinyal GPS belum terbaca. Pastikan GPS HP aktif lalu coba lagi.';
+                        showToast(msg, 'error');
+                        if (showModalOnError) openGpsHelpModal(msg);
+                    },
+                    { enableHighAccuracy: true, timeout: 10000 }
+                );
+            };
+            if (navigator.permissions && navigator.permissions.query) {
+                navigator.permissions.query({ name: 'geolocation' })
+                    .then(st => finishRequest(st.state === 'denied'))
+                    .catch(() => finishRequest(false));
+            } else {
+                finishRequest(false);
+            }
+        }
+        function refreshGpsPermissionBadge() {
+            if (!navigator.permissions || !navigator.permissions.query) return;
+            navigator.permissions.query({ name: 'geolocation' }).then(st => {
+                if (st.state === 'granted') setGpsPermBadge('GPS Aktif');
+                else if (st.state === 'denied') setGpsPermBadge('Blokir');
+                else setGpsPermBadge('Izin Lokasi');
+                st.onchange = () => refreshGpsPermissionBadge();
+            }).catch(() => {});
+        }
+
+        function loadNearbyWarungByGPS(showNotify = false) {
+            const labelEl = document.getElementById('warung-gps-label');
+            const listEl = document.getElementById('warung-info-list');
+            if (listEl && !listEl.children.length) {
+                listEl.innerHTML = [0, 1, 2].map(() => `<div class="min-w-[170px] bg-white rounded-2xl overflow-hidden border border-slate-100 shrink-0"><div class="h-24 skeleton-pulse"></div><div class="p-2.5 space-y-1.5"><div class="h-3 w-3/4 rounded skeleton-pulse"></div><div class="h-2.5 w-1/2 rounded skeleton-pulse"></div></div></div>`).join('');
+            }
+            renderWarungCards(FALLBACK_WARUNG);
+            if (!navigator.geolocation) return;
+            if (labelEl) labelEl.textContent = 'Mencari...';
+            navigator.geolocation.getCurrentPosition(async pos => {
+                setGpsPermBadge('GPS Aktif');
+                try {
+                    const lat = pos.coords.latitude, lng = pos.coords.longitude;
+                    const query = `[out:json][timeout:10];(node["amenity"~"restaurant|cafe|fast_food|food_court"](around:2500,${lat},${lng}););out body 8;`;
+                    const res = await fetch('https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(query));
+                    const data = await res.json();
+                    const found = (data?.elements || []).filter(e => e.tags?.name).slice(0, 6).map((e, i) => {
+                        const dist = calcDistKm(lat, lng, e.lat, e.lon);
+                        return { name: e.tags.name, area: `${dist < 1 ? Math.round(dist * 1000) + ' m' : dist.toFixed(1) + ' km'} • Sekitar Anda`, rating: 'GPS', lat: e.lat, lng: e.lon, img: WARUNG_IMAGES[i % WARUNG_IMAGES.length] };
+                    });
+                    if (found.length) {
+                        renderWarungCards(found);
+                        if (labelEl) labelEl.textContent = 'GPS Aktif';
+                        if (showNotify) showToast(`Ditemukan ${found.length} warung di sekitar Anda!`, 'success');
+                    } else if (labelEl) labelEl.textContent = 'Rekomendasi';
+                } catch (_) { if (labelEl) labelEl.textContent = 'Rekomendasi'; }
+            }, () => { if (labelEl) labelEl.textContent = 'Rekomendasi'; }, { enableHighAccuracy: true, timeout: 10000 });
+        }
+
+        function formatWaNumber(num) { let c = String(num || '').replace(/\D/g, ''); if (!c) return DEFAULT_ADMIN_WA; if (c.startsWith('0')) c = '62' + c.slice(1); else if (c.startsWith('8')) c = '62' + c; return c; }
+        function formatRp(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); }
+        function showToast(msg, type = 'info') { const box = document.getElementById('toast-box'); if (!box) return; const el = document.createElement('div'); el.className = `px-3.5 py-2.5 rounded-2xl text-xs font-bold shadow-xl fade-in ${type === 'error' ? 'bg-red-600 text-white' : type === 'success' ? 'bg-emerald-600 text-white' : 'bg-slate-900 text-white'}`; el.textContent = msg; box.appendChild(el); setTimeout(() => el.remove(), 3000); }
+        function playCustChatSound() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator(), gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(660, ctx.currentTime);
+                osc.frequency.setValueAtTime(880, ctx.currentTime + 0.12);
+                gain.gain.setValueAtTime(0.18, ctx.currentTime);
+                osc.connect(gain); gain.connect(ctx.destination);
+                osc.start(); osc.stop(ctx.currentTime + 0.28);
+            } catch (_) {}
+        }
+        function showCustChatBanner(orderId, title, preview) {
+            const box = document.getElementById('toast-box');
+            if (!box) return;
+            const el = document.createElement('button');
+            el.type = 'button';
+            el.className = 'pointer-events-auto w-full bg-[#0f766e] text-white px-4 py-3 rounded-2xl shadow-2xl border-2 border-white/60 text-left flex items-center gap-3 fade-in active:scale-95 transition';
+            el.innerHTML = `<div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0"><i class="fa-solid fa-comment-dots text-amber-300"></i></div><div class="min-w-0 flex-1"><p class="text-[11px] font-extrabold truncate">${title}</p><p class="text-[10px] text-teal-100 truncate">${preview}</p></div><span class="px-2.5 py-1 rounded-full bg-white text-[#0f766e] font-extrabold text-[10px] shrink-0">Buka</span>`;
+            el.onclick = () => { el.remove(); openCustChat(orderId); };
+            box.appendChild(el);
+            setTimeout(() => el.remove(), 7000);
+            if ('Notification' in window && Notification.permission === 'granted' && document.hidden) {
+                try { const n = new Notification(title, { body: preview }); n.onclick = () => { window.focus(); openCustChat(orderId); n.close(); }; } catch (_) {}
+            }
+        }
+        let lastCustChatCounts = {};
+        let hasCustSyncedOnce = false;
+        function goSlide(n) { const total = Math.max(1, document.getElementById('promo-slides')?.children.length || 3); currentSlide = (n + total) % total; document.getElementById('promo-slides').style.transform = `translateX(-${currentSlide * 100}%)`; const dots = document.getElementById('promo-dots'); if (dots) [...dots.children].forEach((d, i) => d.className = i === currentSlide ? 'w-4 h-1.5 rounded-full bg-[#0d9488] transition-all' : 'w-1.5 h-1.5 rounded-full bg-slate-300 transition-all'); }
+        function nextSlide() { goSlide(currentSlide + 1); }
+        function prevSlide() { goSlide(currentSlide - 1); }
+        let lastBannerSignature = '';
+        function renderBannerSlidesFromAdmin(slides) {
+            if (!Array.isArray(slides) || !slides.length) return;
+            const sig = JSON.stringify(slides.map(s => [s.title || '', s.image || ''])); if (sig === lastBannerSignature) return; lastBannerSignature = sig;
+            const track = document.getElementById('promo-slides'), dots = document.getElementById('promo-dots'); if (!track || !dots) return;
+            track.innerHTML = slides.map(s => `<div class="min-w-full h-full relative flex items-end p-3 text-white overflow-hidden"><img src="${s.image}" class="absolute inset-0 w-full h-full object-cover"><div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/20 to-transparent"></div><div class="relative z-10"><span class="px-2 py-0.5 rounded-full bg-amber-300 text-slate-900 text-[9px] font-extrabold uppercase">Info Admin</span><h2 class="text-xs font-extrabold mt-1 drop-shadow">${s.title || 'Info'}</h2></div></div>`).join('');
+            dots.innerHTML = slides.map((_, i) => `<button type="button" onclick="goSlide(${i})" class="${i === 0 ? 'w-4 bg-[#0d9488]' : 'w-1.5 bg-slate-300'} h-1.5 rounded-full transition-all"></button>`).join('');
+            currentSlide = 0; track.style.transform = 'translateX(0%)';
+        }
+        function applyUserProfileToUI() { document.getElementById('greeting-text').textContent = userProfile.name ? `Halo, ${userProfile.name}!` : 'Mau ke mana hari ini?'; document.getElementById('header-address').innerHTML = userProfile.address ? `<i class="fa-solid fa-location-dot mr-1 text-amber-300"></i> ${userProfile.address}` : `<i class="fa-solid fa-location-dot mr-1 text-amber-300"></i> Ketuk profil untuk simpan alamat`; document.getElementById('card-my-address').textContent = userProfile.address || 'Belum diatur'; }
+        function openProfileModal() { document.getElementById('prof-name').value = userProfile.name || ''; document.getElementById('prof-phone').value = userProfile.phone || ''; document.getElementById('prof-address').value = userProfile.address || ''; const lm = document.getElementById('prof-landmark'); if (lm) lm.value = userProfile.landmark || ''; document.getElementById('profile-modal').classList.remove('hidden'); document.getElementById('profile-modal').classList.add('flex'); }
+        function closeProfileModal() { document.getElementById('profile-modal').classList.add('hidden'); document.getElementById('profile-modal').classList.remove('flex'); }
+        function saveUserProfile() { userProfile = { name: document.getElementById('prof-name').value.trim(), phone: document.getElementById('prof-phone').value.trim(), address: document.getElementById('prof-address').value.trim(), landmark: (document.getElementById('prof-landmark')?.value || '').trim() }; localStorage.setItem('obb_user_profile', JSON.stringify(userProfile)); applyUserProfileToUI(); closeProfileModal(); showToast('Profil disimpan!', 'success'); }
+        function switchBottomTab(tab) { ['home','pay','activity','inbox'].forEach(t => { document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab); document.getElementById(`bnav-${t}`).className = t === tab ? 'relative flex flex-col items-center gap-0.5 text-[#0d9488] font-extrabold w-1/4' : 'relative flex flex-col items-center gap-0.5 text-slate-400 font-semibold w-1/4'; }); if (tab === 'activity') renderActivityList(); }
+        function chatAdminWA(msg) { window.open(`https://wa.me/${formatWaNumber(config.adminWa)}?text=${encodeURIComponent(msg)}`, '_blank'); }
+
+        // ALTERNATIF 2: PELANGGAN WA DULUAN KE DRIVER (PRIVASI AMAN)
+        function findDriverForOrder(o) {
+            if (!o) return null;
+            const list = Array.isArray(config.driversList) ? config.driversList : [];
+            return list.find(d => (o.driverId && d.id === o.driverId) || (o.driverName && d.name === o.driverName)) || null;
+        }
+        function chatDriverWA(orderId) {
+            const o = myOrders.find(x => x.id === orderId);
+            if (!o) { showToast('Pesanan tidak ditemukan.', 'error'); return; }
+            const drv = findDriverForOrder(o);
+            const drvPhone = drv?.phone || o.driverPhone || '';
+            const msg = `Halo ${o.driverName || 'Driver Ojek Banjar.Banar'}, saya ${o.customerName || 'Pelanggan'} terkait pesanan *${o.id}* (${o.pickup || '-'} → ${o.dropoff || '-'}). Mau diskusi harga/detail pesanan ya.`;
+            if (!drvPhone) {
+                showToast('No. WA Driver belum tersedia, diarahkan ke Admin.', 'info');
+                chatAdminWA(`Halo Admin, saya ${o.customerName || 'Pelanggan'} (${o.id}) ingin terhubung ke WA driver ${o.driverName || ''}.`);
+                return;
+            }
+            window.open(`https://wa.me/${formatWaNumber(drvPhone)}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        function openWarungMap(lat, lng, label, event) { if (event) event.stopPropagation(); window.open(`https://www.google.com/maps/search/?api=1&query=${lat},${lng}(${encodeURIComponent(label || '')})`, '_blank'); }
+        function openGoogleMapsRoute(p1, p2) { if (!p1 || !p2) return; window.open(`https://www.google.com/maps/dir/?api=1&origin=${p1.lat},${p1.lng}&destination=${p2.lat},${p2.lng}`, '_blank'); }
+        function quickSearchOrder() { openOrderSheet('makanan', document.getElementById('quick-search-input').value.trim()); }
+        function renderGuideNotepad(service) {
+            const meta = SERVICE_META[service] || SERVICE_META.ojek;
+            document.getElementById('guide-notepad-title').textContent = meta.guideTitle || 'Notepad Cara Isi';
+            document.getElementById('guide-notepad-steps').innerHTML = (meta.steps || []).map(s => `<li>${s}</li>`).join('');
+            document.getElementById('guide-notepad-sample').textContent = `Contoh: ${meta.sample || ''}`;
+        }
+        function toggleGuideNotepad(forceState) { const pad = document.getElementById('service-guide-notepad'); if (!pad) return; const nextOpen = typeof forceState === 'boolean' ? forceState : pad.classList.contains('hidden'); pad.classList.toggle('hidden', !nextOpen); }
+        function applyGuideSampleToNotes() { const meta = SERVICE_META[currentService] || SERVICE_META.ojek; const notesEl = document.getElementById('cust-notes'); if (notesEl && meta.sample) { notesEl.value = meta.sample; showToast('Contoh catatan diisi ke form!', 'success'); } }
+        function openOrderSheet(service, prefillNotes = '', prefillPickup = '', lat = null, lng = null) {
+            currentService = SERVICE_META[service] ? service : 'ojek';
+            const meta = SERVICE_META[currentService];
+            document.getElementById('sheet-title').textContent = meta.title;
+            document.getElementById('label-pickup').textContent = meta.pickupLabel || 'Lokasi Jemput / Warung';
+            document.getElementById('label-dropoff').textContent = meta.dropoffLabel || 'Alamat Antar Tujuan';
+            renderGuideNotepad(currentService); toggleGuideNotepad(true);
+            document.getElementById('cust-name').value = userProfile.name || ''; document.getElementById('cust-phone').value = userProfile.phone || '';
+            document.getElementById('cust-dropoff').value = userProfile.address || ''; document.getElementById('cust-notes').value = prefillNotes || ''; document.getElementById('cust-pickup').value = prefillPickup || '';
+            const lmEl = document.getElementById('cust-landmark'); if (lmEl) lmEl.value = userProfile.landmark || '';
+            pickupCoords = (lat !== null && lng !== null) ? { lat, lng } : null;
+            const pCoordEl = document.getElementById('pickup-coord-text');
+            if (pCoordEl) {
+                pCoordEl.innerHTML = pickupCoords ? `<i class="fa-solid fa-check-circle text-emerald-500 mr-1"></i>Koordinat: <b class="tabular-nums">${Number(pickupCoords.lat).toFixed(6)}, ${Number(pickupCoords.lng).toFixed(6)}</b>` : '';
+                pCoordEl.classList.toggle('hidden', !pickupCoords);
+            }
+            dropoffCoords = null; document.getElementById('dropoff-coord-text').classList.add('hidden');
+            updateRoutePreviewBtn(); updateSheetPrice(); checkCashEligibility();
+            document.getElementById('order-sheet').classList.remove('hidden'); document.getElementById('order-sheet').classList.add('flex');
+        }
+        function closeOrderSheet() { toggleGuideNotepad(false); document.getElementById('order-sheet').classList.add('hidden'); document.getElementById('order-sheet').classList.remove('flex'); }
+        function updateSheetPrice() { const km = Math.max(1, parseFloat(document.getElementById('cust-dist').value) || 1); const base = Number(config.rateBase || 6000), perKm = Number(config.rateKm || 2000); document.getElementById('sheet-price').textContent = formatRp(Math.round(base + km * perKm)); document.getElementById('sheet-price-breakdown').textContent = `Dasar ${formatRp(base)} + (${km} km × ${formatRp(perKm)})`; }
+        let cloudOrdersCache = [];
+        function normalizeWaKey(num) {
+            let c = String(num || '').replace(/\D/g, '');
+            if (!c) return '';
+            if (c.startsWith('0')) c = '62' + c.slice(1);
+            else if (c.startsWith('8')) c = '62' + c;
+            return c;
+        }
+        function isCashUnlocked(phoneOverride = '') {
+            if (localStorage.getItem('obb_cash_unlocked') === 'true') return true;
+            const rawPhone = phoneOverride || document.getElementById('cust-phone')?.value || userProfile.phone || '';
+            const targetWa = normalizeWaKey(rawPhone);
+            const hasDoneLocal = myOrders.some(o => String(o.status || '').toLowerCase() === 'selesai' && (!targetWa || normalizeWaKey(o.customerPhone) === targetWa));
+            const hasDoneCloud = !!targetWa && Array.isArray(cloudOrdersCache) && cloudOrdersCache.some(o =>
+                String(o.status || '').toLowerCase() === 'selesai' &&
+                normalizeWaKey(o.customerPhone) === targetWa
+            );
+            if (hasDoneLocal || hasDoneCloud) {
+                localStorage.setItem('obb_cash_unlocked', 'true');
+                return true;
+            }
+            return false;
+        }
+        function checkCashEligibility() { const unlocked = isCashUnlocked(); document.getElementById('pay-rule-note').classList.toggle('hidden', unlocked); if (!unlocked) selectPayMethod('QRIS'); }
+        function selectPayMethod(method) { const unlocked = isCashUnlocked(); if (method === 'CASH' && !unlocked) { showToast('Order pertama wajib QRIS dulu ya!', 'error'); return; } selectedPayMethod = method; document.getElementById('btn-pay-qris').className = method === 'QRIS' ? 'py-2.5 px-3 rounded-xl border-2 border-[#0d9488] bg-teal-50 text-[#0d9488] font-extrabold text-xs flex items-center justify-center gap-1.5' : 'py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-500 font-bold text-xs flex items-center justify-center gap-1.5'; document.getElementById('btn-pay-cash').className = method === 'CASH' ? 'py-2.5 px-3 rounded-xl border-2 border-[#0d9488] bg-teal-50 text-[#0d9488] font-extrabold text-xs flex items-center justify-center gap-1.5' : 'py-2.5 px-3 rounded-xl border-2 border-slate-200 bg-slate-50 text-slate-500 font-bold text-xs flex items-center justify-center gap-1.5'; }
+        async function handleOrderPhoto(e) {
+            const f = e.target.files?.[0];
+            if (!f) return;
+            try {
+                tempOrderPhoto = await compressImageFile(f, 800, 0.65);
+                document.getElementById('order-photo-preview').src = tempOrderPhoto;
+                document.getElementById('order-photo-preview-wrap').classList.remove('hidden');
+            } catch (_) {
+                showToast('Gagal memproses foto.', 'error');
+            }
+        }
+        function removeOrderPhoto() { tempOrderPhoto = ''; document.getElementById('order-photo-preview-wrap').classList.add('hidden'); }
+        async function reverseGeocodeAddress(lat, lng) {
+            try {
+                const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`);
+                const data = await res.json();
+                if (data && data.address) {
+                    const a = data.address;
+                    const parts = [
+                        a.amenity || a.building || a.shop || a.residential || a.subdivision || '',
+                        a.road || a.pedestrian || a.path || '',
+                        a.house_number ? `No. ${a.house_number}` : '',
+                        a.neighbourhood || a.hamlet || a.quarter || '',
+                        a.suburb || a.village || '',
+                        a.city_district || a.town || a.city || ''
+                    ].filter((v, i, arr) => v && arr.indexOf(v) === i);
+                    if (parts.length) return parts.join(', ');
+                }
+                if (data && data.display_name) return data.display_name.split(',').slice(0, 4).join(',').trim();
+            } catch (_) {}
+            return `Titik (${Number(lat).toFixed(5)}, ${Number(lng).toFixed(5)})`;
+        }
+        function setCoordBadge(mode, coords) {
+            const el = document.getElementById(mode === 'pickup' ? 'pickup-coord-text' : 'dropoff-coord-text');
+            if (!el) return;
+            if (coords && coords.lat !== undefined && coords.lng !== undefined) {
+                el.innerHTML = `<i class="fa-solid fa-check-circle text-emerald-500 mr-1"></i>Koordinat: <b class="tabular-nums">${Number(coords.lat).toFixed(6)}, ${Number(coords.lng).toFixed(6)}</b>`;
+                el.classList.remove('hidden');
+            } else {
+                el.classList.add('hidden');
+            }
+        }
+        function useMyGPS(mode) {
+            if (!navigator.geolocation) { openGpsHelpModal('Browser ini tidak mendukung GPS.'); return; }
+            navigator.geolocation.getCurrentPosition(async pos => {
+                setGpsPermBadge('GPS Aktif');
+                const c = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+                const inputId = mode === 'pickup' ? 'cust-pickup' : 'cust-dropoff';
+                if (mode === 'pickup') pickupCoords = c; else dropoffCoords = c;
+                setCoordBadge(mode, c);
+                document.getElementById(inputId).value = 'Mendeteksi alamat...';
+                document.getElementById(inputId).value = await reverseGeocodeAddress(c.lat, c.lng);
+                updateRoutePreviewBtn();
+            }, () => { openGpsHelpModal('Gagal mengambil GPS. Aktifkan izin lokasi atau pilih titik lewat Peta.'); });
+        }
+        function updateRoutePreviewBtn() { document.getElementById('btn-preview-gmaps').classList.toggle('hidden', !(pickupCoords && dropoffCoords)); if (pickupCoords && dropoffCoords) { document.getElementById('cust-dist').value = Math.max(1, Number((calcDistKm(pickupCoords.lat, pickupCoords.lng, dropoffCoords.lat, dropoffCoords.lng) * 1.25).toFixed(1))); updateSheetPrice(); } }
+        async function drawRoadRoute(layerGroup, start, end, color = '#ef4444', weight = 4, opacity = 0.85, dashArray = null) { const line = L.polyline([[start.lat, start.lng], [end.lat, end.lng]], { color, weight, opacity: 0.7, dashArray: dashArray || '6, 5' }).addTo(layerGroup); try { const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${start.lng},${start.lat};${end.lng},${end.lat}?overview=full&geometries=geojson`); const data = await res.json(); const coords = data?.routes?.[0]?.geometry?.coordinates; if (Array.isArray(coords) && coords.length > 1) { layerGroup.removeLayer(line); L.polyline(coords.map(c => [c[1], c[0]]), { color, weight, opacity }).addTo(layerGroup); } } catch (_) {} }
+        function renderPickerRouteOverlay() { if (!pickerOtherLayer) return; pickerOtherLayer.clearLayers(); const other = mapPickerMode === 'pickup' ? dropoffCoords : pickupCoords; if (other?.lat) { L.circleMarker([other.lat, other.lng], { radius: 7, color: '#10b981', fillOpacity: 0.9 }).addTo(pickerOtherLayer); if (tempPickedLatLng) drawRoadRoute(pickerOtherLayer, other, tempPickedLatLng, '#ef4444', 3, 0.85, '6, 5'); } }
+        function openMapPicker(mode) { mapPickerMode = mode; document.getElementById('map-picker-modal').classList.remove('hidden'); document.getElementById('map-picker-modal').classList.add('flex'); setTimeout(() => { const start = (mode === 'pickup' ? pickupCoords : dropoffCoords) || { lat: DEFAULT_CENTER[0], lng: DEFAULT_CENTER[1] }; if (!leafletMap) { leafletMap = L.map('map-picker-container').setView([start.lat, start.lng], 15); L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { subdomains: '0123', maxZoom: 20 }).addTo(leafletMap); pickerOtherLayer = L.layerGroup().addTo(leafletMap); leafletMarker = L.marker([start.lat, start.lng], { draggable: true }).addTo(leafletMap); leafletMap.on('click', e => { leafletMarker.setLatLng(e.latlng); tempPickedLatLng = e.latlng; renderPickerRouteOverlay(); }); leafletMarker.on('dragend', () => { tempPickedLatLng = leafletMarker.getLatLng(); renderPickerRouteOverlay(); }); } else { leafletMap.invalidateSize(); leafletMap.setView([start.lat, start.lng], 15); leafletMarker.setLatLng([start.lat, start.lng]); } tempPickedLatLng = start; renderPickerRouteOverlay(); }, 150); }
+        function closeMapPicker() { document.getElementById('map-picker-modal').classList.add('hidden'); document.getElementById('map-picker-modal').classList.remove('flex'); }
+        async function searchAddressOnMap() { const q = document.getElementById('map-search-input').value.trim(); if (!q) return; const data = await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q + ' Banjarmasin')}&limit=1`)).json(); if (data?.[0]) { const lat = parseFloat(data[0].lat), lng = parseFloat(data[0].lon); leafletMap.setView([lat, lng], 16); leafletMarker.setLatLng([lat, lng]); tempPickedLatLng = { lat, lng }; renderPickerRouteOverlay(); } }
+        async function confirmMapPicker() {
+            if (!tempPickedLatLng) return;
+            const c = { lat: tempPickedLatLng.lat, lng: tempPickedLatLng.lng };
+            const inputId = mapPickerMode === 'pickup' ? 'cust-pickup' : 'cust-dropoff';
+            if (mapPickerMode === 'pickup') pickupCoords = c; else dropoffCoords = c;
+            setCoordBadge(mapPickerMode, c);
+            updateRoutePreviewBtn();
+            closeMapPicker();
+            document.getElementById(inputId).value = 'Mendeteksi alamat...';
+            document.getElementById(inputId).value = await reverseGeocodeAddress(c.lat, c.lng);
+        }
+        async function submitOrder(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-submit-order');
+            if (btn && btn.disabled) return;
+            if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i>Mengirim...'; }
+            try {
+                const km = Math.max(1, parseFloat(document.getElementById('cust-dist').value) || 1);
+                const totalPrice = Math.round(Number(config.rateBase || 6000) + km * Number(config.rateKm || 2000));
+                const landmarkVal = (document.getElementById('cust-landmark')?.value || '').trim();
+                const rawNotes = document.getElementById('cust-notes').value.trim();
+                const combinedNotes = [landmarkVal ? `Patokan: ${landmarkVal}` : '', rawNotes].filter(Boolean).join(' | ');
+                if (landmarkVal) {
+                    userProfile.landmark = landmarkVal;
+                    localStorage.setItem('obb_user_profile', JSON.stringify(userProfile));
+                }
+                const payload = { action: 'create', id: 'OBB-' + Date.now().toString().slice(-6), service: currentService, serviceTitle: SERVICE_META[currentService].title, customerName: document.getElementById('cust-name').value.trim(), customerPhone: document.getElementById('cust-phone').value.trim(), pickup: document.getElementById('cust-pickup').value.trim(), dropoff: document.getElementById('cust-dropoff').value.trim(), pickupCoords, dropoffCoords, notes: combinedNotes, distance: km, price: totalPrice, payMethod: selectedPayMethod, photo: tempOrderPhoto || '', status: 'menunggu', createdAt: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }), createdAtTs: Date.now() };
+                myOrders.unshift(payload); localStorage.setItem('obb_my_orders', JSON.stringify(myOrders));
+                try { await fetch(config.apiUrl || DEFAULT_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); } catch (_) {}
+                removeOrderPhoto(); closeOrderSheet(); switchBottomTab('activity'); updateActivityBadge(); showToast('Pesanan terkirim!', 'success');
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = 'Kirim Pesanan Sekarang'; }
+            }
+        }
+        function renderDriverSummary() { const dl = Array.isArray(config.driversList) ? config.driversList : []; document.getElementById('count-driver-ready').textContent = dl.filter(d => d.active !== false).length; }
+        function openDriverStatusModal() { const dl = Array.isArray(config.driversList) ? config.driversList : []; document.getElementById('driver-status-list').innerHTML = dl.map(d => `<div class="flex justify-between p-2.5 bg-slate-50 rounded-xl"><span class="font-bold">${d.name}</span><span class="text-emerald-700 font-bold text-[10px]">${d.active===false?'Offline':'Siap'}</span></div>`).join('') || '<p class="text-center text-slate-400">Kosong</p>'; document.getElementById('driver-status-modal').classList.remove('hidden'); document.getElementById('driver-status-modal').classList.add('flex'); }
+        function closeDriverStatusModal() { document.getElementById('driver-status-modal').classList.add('hidden'); document.getElementById('driver-status-modal').classList.remove('flex'); }
+        function updateActivityBadge() {
+            const activeList = myOrders.filter(o => !['selesai','batal'].includes(String(o.status||'').toLowerCase()));
+            const n = activeList.length;
+            const b = document.getElementById('nav-act-badge'); b.textContent = n; b.classList.toggle('hidden', n === 0);
+            const bar = document.getElementById('active-order-minibar');
+            if (bar) {
+                if (n > 0) {
+                    const top = activeList[0];
+                    document.getElementById('minibar-status').textContent = `${top.id} • ${String(top.status || 'Menunggu').toUpperCase()}`;
+                    document.getElementById('minibar-route').textContent = `${top.pickup || '-'} → ${top.dropoff || '-'}`;
+                    document.getElementById('minibar-chat-btn').onclick = () => openCustChat(top.id);
+                    const waBtn = document.getElementById('minibar-wa-btn');
+                    if (waBtn) waBtn.onclick = () => chatDriverWA(top.id);
+                    document.getElementById('minibar-track-btn').onclick = () => openLiveTrack(top.id);
+                    bar.classList.remove('hidden'); bar.classList.add('flex');
+                } else { bar.classList.add('hidden'); bar.classList.remove('flex'); }
+            }
+            syncFloatingDownloadBannerPosition();
+        }
+        function canDeleteOrder(o) { const st = String(o.status||'menunggu').toLowerCase(); return st==='selesai'||st==='batal'||(st==='menunggu'&&o.createdAtTs&&(Date.now()-o.createdAtTs)>=86400000); }
+        function deleteSingleOrder(id) { isCashUnlocked(); myOrders = myOrders.filter(x => x.id !== id); localStorage.setItem('obb_my_orders', JSON.stringify(myOrders)); renderActivityList(); updateActivityBadge(); }
+        let activeCustChatOrderId = null;
+        function parseChatMessages(o) { if (!o?.chatMessages) return []; if (Array.isArray(o.chatMessages)) return o.chatMessages; try { return JSON.parse(o.chatMessages) || []; } catch (_) { return []; } }
+        function mergeChatMessages(a, b) { const map = new Map(); [...(b||[]), ...(a||[])].forEach(m => { if (m?.text) map.set(m.msgId || `${m.sender}|${m.time}|${m.text}`, m); }); return [...map.values()]; }
+        function openCustChat(id) {
+            activeCustChatOrderId = id;
+            const o = myOrders.find(x => x.id === id);
+            const titleEl = document.getElementById('cust-chat-title');
+            if (titleEl) titleEl.textContent = o?.driverName ? `Chat • ${o.driverName}` : 'Chat Driver';
+            document.getElementById('cust-chat-modal').classList.remove('hidden');
+            document.getElementById('cust-chat-modal').classList.add('flex');
+            renderCustChatMessages();
+        }
+        function closeCustChat() { activeCustChatOrderId = null; document.getElementById('cust-chat-modal').classList.add('hidden'); document.getElementById('cust-chat-modal').classList.remove('flex'); }
+        function renderCustChatMessages() { const o = myOrders.find(x => x.id === activeCustChatOrderId); const msgs = parseChatMessages(o); document.getElementById('cust-chat-messages').innerHTML = msgs.map(m => `<div class="flex ${m.sender==='customer'?'justify-end':'justify-start'}"><div class="px-3 py-2 rounded-2xl ${m.sender==='customer'?'bg-[#0d9488] text-white':'bg-white border'} text-[11px]">${m.text}</div></div>`).join('') || '<p class="text-center text-slate-400 py-8">Belum ada pesan. Atau klik <b>WA Driver</b> di atas untuk diskusi harga langsung.</p>'; }
+        async function sendCustChat(e) { e.preventDefault(); const inp = document.getElementById('cust-chat-input'), t = inp.value.trim(); if (!t) return; const o = myOrders.find(x => x.id === activeCustChatOrderId); const msgs = parseChatMessages(o); msgs.push({ msgId: 'm-'+Date.now(), sender: 'customer', text: t, time: new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}) }); o.chatMessages = msgs; localStorage.setItem('obb_my_orders', JSON.stringify(myOrders)); inp.value=''; renderCustChatMessages(); fetch(config.apiUrl||DEFAULT_API_URL, { method: 'POST', body: JSON.stringify({ action: 'update', id: o.id, chatMessages: msgs }) }).catch(()=>{}); }
+        let trackMap = null, trackLayer = null, trackingOrderId = null;
+        function openLiveTrack(id) { trackingOrderId = id; document.getElementById('live-track-modal').classList.remove('hidden'); document.getElementById('live-track-modal').classList.add('flex'); setTimeout(() => renderLiveTrackMap(myOrders.find(x => x.id === id)), 150); }
+        function renderLiveTrackMap(o) { if (!o) return; const c = o.driverCoords || o.pickupCoords || DEFAULT_CENTER; if (!trackMap) { trackMap = L.map('live-track-map').setView([c.lat||c[0], c.lng||c[1]], 15); L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { subdomains: '0123', maxZoom: 20 }).addTo(trackMap); trackLayer = L.layerGroup().addTo(trackMap); } else trackMap.invalidateSize(true); trackLayer.clearLayers(); if (o.pickupCoords?.lat) L.marker([o.pickupCoords.lat, o.pickupCoords.lng]).addTo(trackLayer); if (o.driverCoords?.lat) L.marker([o.driverCoords.lat, o.driverCoords.lng]).addTo(trackLayer); }
+        function closeLiveTrack() { trackingOrderId = null; document.getElementById('live-track-modal').classList.add('hidden'); document.getElementById('live-track-modal').classList.remove('flex'); }
+        function renderActivityList() { document.getElementById('activity-list').innerHTML = myOrders.map(o => { const st = String(o.status||'Menunggu'), low = st.toLowerCase(), isDone = low==='selesai', isRun = ['ditugaskan','di_jalan'].includes(low); return `<div class="bg-white rounded-2xl p-3.5 grab-shadow border border-slate-100 space-y-1.5 text-xs"><div class="flex justify-between"><span class="font-extrabold">${o.serviceTitle||o.service}</span><span class="px-2 py-0.5 rounded-full bg-teal-50 text-[#0d9488] font-bold text-[10px]">${st}</span></div><p class="text-[11px] text-slate-600">${o.pickup} → ${o.dropoff}</p><div class="flex justify-between items-center"><span class="font-extrabold text-[#0d9488] tabular-nums">${formatRp(o.price)}</span>${canDeleteOrder(o)?`<button onclick="deleteSingleOrder('${o.id}')" class="text-red-600 text-[10px] font-bold">Hapus</button>`:''}</div>${isRun?`<div class="grid grid-cols-3 gap-1.5 mt-1"><button onclick="openCustChat('${o.id}')" class="py-2 bg-teal-50 text-[#0d9488] rounded-xl font-bold text-[11px]">Chat App</button><button onclick="chatDriverWA('${o.id}')" class="py-2 bg-green-600 text-white rounded-xl font-bold text-[11px]"><i class="fa-brands fa-whatsapp mr-1"></i>WA Driver</button><button onclick="openLiveTrack('${o.id}')" class="py-2 bg-[#0d9488] text-white rounded-xl font-bold text-[11px]">Pantau</button></div>`:''}${isDone&&!o.rating?`<button onclick="openRatingModal('${o.id}')" class="w-full mt-1 py-2 bg-amber-400 text-slate-900 rounded-xl font-extrabold text-[11px]">Beri Bintang</button>`:''}</div>`; }).join('') || '<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400">Belum ada pesanan.</div>'; }
+        let ratingOrderId = null, selectedRating = 5;
+        function openRatingModal(id) { ratingOrderId = id; setRatingStar(5); document.getElementById('rating-modal').classList.remove('hidden'); document.getElementById('rating-modal').classList.add('flex'); }
+        function closeRatingModal() { document.getElementById('rating-modal').classList.add('hidden'); document.getElementById('rating-modal').classList.remove('flex'); }
+        function setRatingStar(n) { selectedRating = n; document.querySelectorAll('#rating-stars button').forEach((b, i) => b.className = i < n ? 'text-amber-400' : 'text-slate-300'); }
+        async function submitRating() {
+            const o = myOrders.find(x => x.id === ratingOrderId);
+            if (o) {
+                o.rating = selectedRating;
+                o.review = document.getElementById('rating-comment').value.trim();
+                localStorage.setItem('obb_my_orders', JSON.stringify(myOrders));
+                try {
+                    await fetch(config.apiUrl || DEFAULT_API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: 'update', id: o.id, rating: o.rating, review: o.review })
+                    });
+                } catch (_) {}
+                showToast('Terima kasih atas penilaiannya!', 'success');
+            }
+            closeRatingModal();
+            renderActivityList();
+        }
+        function clearFinishedHistory() { isCashUnlocked(); myOrders = myOrders.filter(o => !canDeleteOrder(o)); localStorage.setItem('obb_my_orders', JSON.stringify(myOrders)); renderActivityList(); updateActivityBadge(); }
+        function downloadQrisImage() { const i = document.getElementById('pay-qris-img'); if (i?.src) window.open(i.src, '_blank'); }
+
+        async function syncMyOrders(silent = true) {
+            const api = config.apiUrl || DEFAULT_API_URL;
+            try {
+                const s = await (await fetch(`${api}?type=settings`)).json();
+                if (s) {
+                    if (s.adminWa) config.adminWa = formatWaNumber(s.adminWa);
+                    if (s.qrisName) { config.qrisName = s.qrisName; document.getElementById('pay-merchant-name').textContent = s.qrisName; }
+                    if (s.qrisUrl || s.qrisImage) { config.qrisUrl = s.qrisUrl || s.qrisImage; const img = document.getElementById('pay-qris-img'); img.src = config.qrisUrl; img.classList.remove('hidden'); document.getElementById('pay-qris-svg').classList.add('hidden'); document.getElementById('btn-download-qris').classList.remove('hidden'); }
+                    if (s.announcement) {
+                        config.announcement = s.announcement;
+                        const infoAnn = document.getElementById('admin-announcement-text');
+                        if (infoAnn) infoAnn.textContent = s.announcement;
+                        const homeMarquee = document.getElementById('home-announcement-marquee');
+                        if (homeMarquee) homeMarquee.textContent = s.announcement;
+                    }
+                    if (s.opStatus) { config.opStatus = s.opStatus; document.getElementById('op-status-banner').classList.toggle('hidden', String(s.opStatus).toLowerCase() !== 'tutup'); }
+                    if (s.rateBase) config.rateBase = Number(s.rateBase) || config.rateBase;
+                    if (s.rateKm) config.rateKm = Number(s.rateKm) || config.rateKm;
+                    if (s.driversList) { const dl = typeof s.driversList === 'string' ? JSON.parse(s.driversList) : s.driversList; if (Array.isArray(dl)) { config.driversList = dl; localStorage.setItem('obb_cust_drivers', JSON.stringify(dl)); } }
+                    if (s.bannerSlides) { const bs = typeof s.bannerSlides === 'string' ? JSON.parse(s.bannerSlides) : s.bannerSlides; if (Array.isArray(bs) && bs.length) renderBannerSlidesFromAdmin(bs); }
+                    if (s.serviceBgs) {
+                        const sb = typeof s.serviceBgs === 'string' ? JSON.parse(s.serviceBgs) : s.serviceBgs;
+                        if (Array.isArray(sb) && sb.length) {
+                            const validBgs = sb.filter(x => x && x.img);
+                            if (validBgs.length) {
+                                SERVICE_BGS = validBgs;
+                                localStorage.setItem('obb_cust_service_bgs', JSON.stringify(SERVICE_BGS));
+                                const curBg = SERVICE_BGS[svcBgIdx % SERVICE_BGS.length];
+                                const activeLayer = document.getElementById(svcBgFront === 1 ? 'svc-bg-1' : 'svc-bg-2');
+                                if (activeLayer && curBg) activeLayer.style.backgroundImage = `url('${curBg.img}')`;
+                                const badge = document.getElementById('svc-bg-badge');
+                                if (badge && curBg) badge.textContent = curBg.label;
+                            }
+                        }
+                    }
+                }
+                const remoteOrders = await (await fetch(api)).json();
+                if (Array.isArray(remoteOrders)) {
+                    cloudOrdersCache = remoteOrders;
+                    if (myOrders.length) {
+                        myOrders = myOrders.map(local => { const r = remoteOrders.find(x => x.id === local.id); return r ? { ...local, ...r, chatMessages: mergeChatMessages(parseChatMessages(local), parseChatMessages(r)) } : local; });
+                        localStorage.setItem('obb_my_orders', JSON.stringify(myOrders));
+                        if (hasCustSyncedOnce) {
+                            myOrders.forEach(o => {
+                                const msgs = parseChatMessages(o);
+                                const prevCount = lastCustChatCounts[o.id] || 0;
+                                if (msgs.length > prevCount) {
+                                    const lastMsg = msgs[msgs.length - 1];
+                                    if (lastMsg && lastMsg.sender !== 'customer' && activeCustChatOrderId !== o.id) {
+                                        playCustChatSound();
+                                        if ('vibrate' in navigator) navigator.vibrate([180, 80, 180]);
+                                        const senderLbl = lastMsg.sender === 'admin' ? 'Chat Admin' : `Chat ${o.driverName || 'Driver'}`;
+                                        showCustChatBanner(o.id, `${senderLbl} • ${o.id}`, lastMsg.text || 'Pesan baru');
+                                    }
+                                }
+                                lastCustChatCounts[o.id] = msgs.length;
+                            });
+                        } else {
+                            myOrders.forEach(o => { lastCustChatCounts[o.id] = parseChatMessages(o).length; });
+                        }
+                        hasCustSyncedOnce = true;
+                        if (activeCustChatOrderId) renderCustChatMessages();
+                    }
+                    isCashUnlocked();
+                    if (!document.getElementById('order-sheet').classList.contains('hidden')) checkCashEligibility();
+                    if (!document.getElementById('tab-activity').classList.contains('hidden')) renderActivityList();
+                }
+            } catch (_) {}
+            renderDriverSummary(); updateActivityBadge();
+            if (!silent) showToast('Data disinkronkan!', 'success');
+        }
+
+        applyUserProfileToUI(); renderDriverSummary(); updateActivityBadge(); syncFloatingDownloadBannerPosition(); refreshGpsPermissionBadge(); startServiceBgCrossfade(); startSmoothAutoSlides(); loadNearbyWarungByGPS(false); syncMyOrders(true);
+        setInterval(() => syncMyOrders(true), 15000);
+    </script>
+</body>
+</html>
