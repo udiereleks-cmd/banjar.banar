@@ -58,6 +58,9 @@
                     </p>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="triggerNotificationPrompt()" id="btn-notif-bell" class="w-8 h-8 rounded-full bg-white/20 border border-white/40 text-white flex items-center justify-center shrink-0 shadow-sm active:scale-95 transition" title="Aktifkan Notifikasi">
+                        <i class="fa-solid fa-bell text-amber-300 text-xs"></i>
+                    </button>
                     <button type="button" onclick="requestLocationPermission(true)" id="btn-gps-perm" class="px-2.5 h-8 rounded-full bg-white/20 border border-white/40 text-white flex items-center gap-1 text-[10px] font-extrabold shadow-sm active:scale-95 transition" title="Izin Lokasi GPS">
                         <i class="fa-solid fa-location-crosshairs text-amber-300 text-xs"></i>
                         <span id="gps-perm-label">Izin Lokasi</span>
@@ -594,9 +597,17 @@
                         try {
                             await OneSignal.init({
                                 appId: ONESIGNAL_APP_ID,
+                                serviceWorkerPath: 'OneSignalSDKWorker.js',
+                                serviceWorkerUpdaterPath: 'OneSignalSDKWorker.js',
                                 notifyButton: { enable: true }
                             });
-                        } catch (_) {}
+                            // Munculkan pop-up izin otomatis setelah halaman siap
+                            if (OneSignal.Slidedown && typeof OneSignal.Slidedown.promptPush === 'function') {
+                                OneSignal.Slidedown.promptPush();
+                            }
+                        } catch (err) {
+                            console.warn('OneSignal init:', err);
+                        }
                     });
                     const s = document.createElement('script');
                     s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';
@@ -604,6 +615,40 @@
                     document.head.appendChild(s);
                 }
             } catch (_) {}
+        }
+
+        function triggerNotificationPrompt() {
+            try {
+                // Mode APK
+                if (window.plugins && window.plugins.OneSignal && window.plugins.OneSignal.Notifications) {
+                    window.plugins.OneSignal.Notifications.requestPermission(true);
+                    showToast('Meminta izin notifikasi aplikasi...', 'info');
+                    return;
+                }
+                // Mode Web (GitHub Pages)
+                if (window.OneSignalDeferred) {
+                    window.OneSignalDeferred.push(async function(OneSignal) {
+                        try {
+                            if (OneSignal.Notifications && OneSignal.Notifications.permission) {
+                                showToast('Notifikasi sudah aktif di HP ini!', 'success');
+                                return;
+                            }
+                            if (OneSignal.Slidedown && typeof OneSignal.Slidedown.promptPush === 'function') {
+                                await OneSignal.Slidedown.promptPush({ force: true });
+                            } else if (OneSignal.Notifications && typeof OneSignal.Notifications.requestPermission === 'function') {
+                                await OneSignal.Notifications.requestPermission();
+                            }
+                            showToast('Pilih "Izinkan / Allow" jika pop-up muncul.', 'info');
+                        } catch (err) {
+                            showToast('Gagal memunculkan izin notifikasi. Pastikan file OneSignalSDKWorker.js ada di GitHub.', 'error');
+                        }
+                    });
+                } else {
+                    showToast('Buka halaman lewat link HTTPS GitHub Pages untuk mengaktifkan notifikasi.', 'info');
+                }
+            } catch (_) {
+                showToast('Gagal membuka izin notifikasi.', 'error');
+            }
         }
 
         function compressImageFile(file, maxWidth = 800, quality = 0.65) {
