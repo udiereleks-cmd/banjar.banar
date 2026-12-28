@@ -540,6 +540,17 @@
         const DEFAULT_ADMIN_WA = '6281234567890';
         const ONESIGNAL_APP_ID = '28d078c4-6290-46c5-9326-f09a7ccc67b2';
         const DEFAULT_CENTER = [-3.3375, 114.5905];
+
+        function safeGetItem(key, fallback) {
+            try { return localStorage.getItem(key) || fallback; } catch (_) { return fallback; }
+        }
+        function safeSetItem(key, val) {
+            try { localStorage.setItem(key, val); } catch (_) {}
+        }
+        function safeRemoveItem(key) {
+            try { localStorage.removeItem(key); } catch (_) {}
+        }
+
         const SERVICE_META = {
             ojek: { title: 'Ojek / Antar Jemput', pickupLabel: 'Titik Jemput Kamu', dropoffLabel: 'Tujuan Antar', guideTitle: 'Notepad Cara Isi • Antar Jemput', steps: ['Tekan tombol GPS atau Peta untuk mengunci titik jemput & tujuan.', 'Pastikan jarak (km) sesuai rute agar estimasi ongkir tepat.', 'Tulis patokan rumah/pagar di catatan bila perlu.'], sample: 'Jemput depan pagar rumah, pakai helm.' },
             makanan: { title: 'Beli Makanan', pickupLabel: 'Nama Warung / Tempat Makan', dropoffLabel: 'Alamat Antar Makanan', guideTitle: 'Notepad Cara Isi • Beli Makanan', steps: ['Isi nama warung/kuliner pada kolom Jemput.', 'Tulis menu, porsi, dan tingkat pedas di Catatan.', 'Upload foto contoh menu jika ingin lebih akurat.'], sample: '2 porsi soto banjar, pisah kuah, tidak pedas.' },
@@ -556,17 +567,41 @@
             { key: 'kurir', label: 'Express • Kirim Barang', img: 'https://images.unsplash.com/photo-1566576912321-d58ddd7a6088?auto=format&fit=crop&w=900&q=80' },
             { key: 'jastip', label: 'Jastip Khusus', img: 'https://images.unsplash.com/photo-1513885535751-8b9238bd345a?auto=format&fit=crop&w=900&q=80' }
         ];
-        try { const cachedBgs = JSON.parse(localStorage.getItem('obb_cust_service_bgs') || 'null'); if (Array.isArray(cachedBgs) && cachedBgs.length > 0) SERVICE_BGS = cachedBgs; } catch (_) {}
+        try {
+            const cachedBgs = JSON.parse(safeGetItem('obb_cust_service_bgs', 'null'));
+            if (Array.isArray(cachedBgs) && cachedBgs.length > 0) SERVICE_BGS = cachedBgs;
+        } catch (_) {}
         let svcBgIdx = 0, svcBgFront = 1;
 
         function initOneSignal() {
             try {
                 if (!ONESIGNAL_APP_ID || ONESIGNAL_APP_ID.includes('GANTI_')) return;
+
+                // Mode APK (Capacitor + plugin native OneSignal)
                 if (window.plugins && window.plugins.OneSignal) {
                     window.plugins.OneSignal.initialize(ONESIGNAL_APP_ID);
                     if (window.plugins.OneSignal.Notifications && typeof window.plugins.OneSignal.Notifications.requestPermission === 'function') {
                         window.plugins.OneSignal.Notifications.requestPermission(true);
                     }
+                    return;
+                }
+
+                // Mode Web (GitHub Pages / HTTPS) — muat SDK secara dinamis agar preview tidak error
+                if (window.location.protocol === 'https:' && !window.__oneSignalWebLoaded) {
+                    window.__oneSignalWebLoaded = true;
+                    window.OneSignalDeferred = window.OneSignalDeferred || [];
+                    window.OneSignalDeferred.push(async function(OneSignal) {
+                        try {
+                            await OneSignal.init({
+                                appId: ONESIGNAL_APP_ID,
+                                notifyButton: { enable: true }
+                            });
+                        } catch (_) {}
+                    });
+                    const s = document.createElement('script');
+                    s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';
+                    s.defer = true;
+                    document.head.appendChild(s);
                 }
             } catch (_) {}
         }
@@ -598,7 +633,7 @@
             const banner = document.getElementById('floating-download-banner');
             const minibar = document.getElementById('active-order-minibar');
             if (!banner) return;
-            const dismissed = localStorage.getItem('obb_dl_banner_dismissed') === 'true';
+            const dismissed = safeGetItem('obb_dl_banner_dismissed', 'false') === 'true';
             banner.classList.toggle('hidden', dismissed);
             banner.classList.toggle('flex', !dismissed);
             if (!dismissed) {
@@ -607,11 +642,11 @@
             }
         }
         function dismissFloatingDownloadBanner() {
-            localStorage.setItem('obb_dl_banner_dismissed', 'true');
+            safeSetItem('obb_dl_banner_dismissed', 'true');
             syncFloatingDownloadBannerPosition();
         }
         function showFloatingDownloadBanner() {
-            localStorage.removeItem('obb_dl_banner_dismissed');
+            safeRemoveItem('obb_dl_banner_dismissed');
             syncFloatingDownloadBannerPosition();
             showToast('Banner download ditampilkan kembali!', 'info');
         }
@@ -645,9 +680,14 @@
         }
 
         let config = { apiUrl: DEFAULT_API_URL, adminWa: DEFAULT_ADMIN_WA, qrisName: 'OJEK BANJAR.BANAR', qrisUrl: '', announcement: '', opStatus: 'buka', opMessage: '', rateBase: 6000, rateKm: 2000, driversList: [] };
-        try { const cachedDrivers = JSON.parse(localStorage.getItem('obb_cust_drivers') || '[]'); if (Array.isArray(cachedDrivers) && cachedDrivers.length) config.driversList = cachedDrivers; } catch (_) {}
-        let userProfile = JSON.parse(localStorage.getItem('obb_user_profile') || '{"name":"","phone":"","address":""}');
-        let myOrders = JSON.parse(localStorage.getItem('obb_my_orders') || '[]');
+        try {
+            const cachedDrivers = JSON.parse(safeGetItem('obb_cust_drivers', '[]'));
+            if (Array.isArray(cachedDrivers) && cachedDrivers.length) config.driversList = cachedDrivers;
+        } catch (_) {}
+        let userProfile = { name: '', phone: '', address: '' };
+        try { userProfile = JSON.parse(safeGetItem('obb_user_profile', '{"name":"","phone":"","address":""}')); } catch (_) {}
+        let myOrders = [];
+        try { myOrders = JSON.parse(safeGetItem('obb_my_orders', '[]')); } catch (_) {}
         let currentService = 'ojek', currentSlide = 0, selectedPayMethod = 'QRIS', tempOrderPhoto = '';
         let pickupCoords = null, dropoffCoords = null, mapPickerMode = 'pickup', leafletMap = null, leafletMarker = null, pickerOtherLayer = null, tempPickedLatLng = null;
 
@@ -873,7 +913,7 @@
         function applyUserProfileToUI() { document.getElementById('greeting-text').textContent = userProfile.name ? `Halo, ${userProfile.name}!` : 'Mau ke mana hari ini?'; document.getElementById('header-address').innerHTML = userProfile.address ? `<i class="fa-solid fa-location-dot mr-1 text-amber-300"></i> ${userProfile.address}` : `<i class="fa-solid fa-location-dot mr-1 text-amber-300"></i> Ketuk profil untuk simpan alamat`; document.getElementById('card-my-address').textContent = userProfile.address || 'Belum diatur'; }
         function openProfileModal() { document.getElementById('prof-name').value = userProfile.name || ''; document.getElementById('prof-phone').value = userProfile.phone || ''; document.getElementById('prof-address').value = userProfile.address || ''; const lm = document.getElementById('prof-landmark'); if (lm) lm.value = userProfile.landmark || ''; document.getElementById('profile-modal').classList.remove('hidden'); document.getElementById('profile-modal').classList.add('flex'); }
         function closeProfileModal() { document.getElementById('profile-modal').classList.add('hidden'); document.getElementById('profile-modal').classList.remove('flex'); }
-        function saveUserProfile() { userProfile = { name: document.getElementById('prof-name').value.trim(), phone: document.getElementById('prof-phone').value.trim(), address: document.getElementById('prof-address').value.trim(), landmark: (document.getElementById('prof-landmark')?.value || '').trim() }; localStorage.setItem('obb_user_profile', JSON.stringify(userProfile)); applyUserProfileToUI(); closeProfileModal(); showToast('Profil disimpan!', 'success'); }
+        function saveUserProfile() { userProfile = { name: document.getElementById('prof-name').value.trim(), phone: document.getElementById('prof-phone').value.trim(), address: document.getElementById('prof-address').value.trim(), landmark: (document.getElementById('prof-landmark')?.value || '').trim() }; safeSetItem('obb_user_profile', JSON.stringify(userProfile)); applyUserProfileToUI(); closeProfileModal(); showToast('Profil disimpan!', 'success'); }
         function switchBottomTab(tab) { ['home','pay','activity','inbox'].forEach(t => { document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab); document.getElementById(`bnav-${t}`).className = t === tab ? 'relative flex flex-col items-center gap-0.5 text-[#0d9488] font-extrabold w-1/4' : 'relative flex flex-col items-center gap-0.5 text-slate-400 font-semibold w-1/4'; }); if (tab === 'activity') renderActivityList(); }
         function chatAdminWA(msg) { window.open(`https://wa.me/${formatWaNumber(config.adminWa)}?text=${encodeURIComponent(msg)}`, '_blank'); }
 
@@ -938,7 +978,7 @@
             return c;
         }
         function isCashUnlocked(phoneOverride = '') {
-            if (localStorage.getItem('obb_cash_unlocked') === 'true') return true;
+            if (safeGetItem('obb_cash_unlocked', 'false') === 'true') return true;
             const rawPhone = phoneOverride || document.getElementById('cust-phone')?.value || userProfile.phone || '';
             const targetWa = normalizeWaKey(rawPhone);
             const hasDoneLocal = myOrders.some(o => String(o.status || '').toLowerCase() === 'selesai' && (!targetWa || normalizeWaKey(o.customerPhone) === targetWa));
@@ -947,7 +987,7 @@
                 normalizeWaKey(o.customerPhone) === targetWa
             );
             if (hasDoneLocal || hasDoneCloud) {
-                localStorage.setItem('obb_cash_unlocked', 'true');
+                safeSetItem('obb_cash_unlocked', 'true');
                 return true;
             }
             return false;
@@ -1039,10 +1079,10 @@
                 const combinedNotes = [landmarkVal ? `Patokan: ${landmarkVal}` : '', rawNotes].filter(Boolean).join(' | ');
                 if (landmarkVal) {
                     userProfile.landmark = landmarkVal;
-                    localStorage.setItem('obb_user_profile', JSON.stringify(userProfile));
+                    safeSetItem('obb_user_profile', JSON.stringify(userProfile));
                 }
                 const payload = { action: 'create', id: 'OBB-' + Date.now().toString().slice(-6), service: currentService, serviceTitle: SERVICE_META[currentService].title, customerName: document.getElementById('cust-name').value.trim(), customerPhone: document.getElementById('cust-phone').value.trim(), pickup: document.getElementById('cust-pickup').value.trim(), dropoff: document.getElementById('cust-dropoff').value.trim(), pickupCoords, dropoffCoords, notes: combinedNotes, distance: km, price: totalPrice, payMethod: selectedPayMethod, photo: tempOrderPhoto || '', status: 'menunggu', createdAt: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }), createdAtTs: Date.now() };
-                myOrders.unshift(payload); localStorage.setItem('obb_my_orders', JSON.stringify(myOrders));
+                myOrders.unshift(payload); safeSetItem('obb_my_orders', JSON.stringify(myOrders));
                 try { await fetch(config.apiUrl || DEFAULT_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) }); } catch (_) {}
                 removeOrderPhoto(); closeOrderSheet(); switchBottomTab('activity'); updateActivityBadge(); showToast('Pesanan terkirim!', 'success');
             } finally {
@@ -1072,7 +1112,7 @@
             syncFloatingDownloadBannerPosition();
         }
         function canDeleteOrder(o) { const st = String(o.status||'menunggu').toLowerCase(); return st==='selesai'||st==='batal'||(st==='menunggu'&&o.createdAtTs&&(Date.now()-o.createdAtTs)>=86400000); }
-        function deleteSingleOrder(id) { isCashUnlocked(); myOrders = myOrders.filter(x => x.id !== id); localStorage.setItem('obb_my_orders', JSON.stringify(myOrders)); renderActivityList(); updateActivityBadge(); }
+        function deleteSingleOrder(id) { isCashUnlocked(); myOrders = myOrders.filter(x => x.id !== id); safeSetItem('obb_my_orders', JSON.stringify(myOrders)); renderActivityList(); updateActivityBadge(); }
         let activeCustChatOrderId = null;
         function parseChatMessages(o) { if (!o?.chatMessages) return []; if (Array.isArray(o.chatMessages)) return o.chatMessages; try { return JSON.parse(o.chatMessages) || []; } catch (_) { return []; } }
         function mergeChatMessages(a, b) { const map = new Map(); [...(b||[]), ...(a||[])].forEach(m => { if (m?.text) map.set(m.msgId || `${m.sender}|${m.time}|${m.text}`, m); }); return [...map.values()]; }
@@ -1087,7 +1127,7 @@
         }
         function closeCustChat() { activeCustChatOrderId = null; document.getElementById('cust-chat-modal').classList.add('hidden'); document.getElementById('cust-chat-modal').classList.remove('flex'); }
         function renderCustChatMessages() { const o = myOrders.find(x => x.id === activeCustChatOrderId); const msgs = parseChatMessages(o); document.getElementById('cust-chat-messages').innerHTML = msgs.map(m => `<div class="flex ${m.sender==='customer'?'justify-end':'justify-start'}"><div class="px-3 py-2 rounded-2xl ${m.sender==='customer'?'bg-[#0d9488] text-white':'bg-white border'} text-[11px]">${m.text}</div></div>`).join('') || '<p class="text-center text-slate-400 py-8">Belum ada pesan. Atau klik <b>WA Driver</b> di atas untuk diskusi harga langsung.</p>'; }
-        async function sendCustChat(e) { e.preventDefault(); const inp = document.getElementById('cust-chat-input'), t = inp.value.trim(); if (!t) return; const o = myOrders.find(x => x.id === activeCustChatOrderId); const msgs = parseChatMessages(o); msgs.push({ msgId: 'm-'+Date.now(), sender: 'customer', text: t, time: new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}) }); o.chatMessages = msgs; localStorage.setItem('obb_my_orders', JSON.stringify(myOrders)); inp.value=''; renderCustChatMessages(); fetch(config.apiUrl||DEFAULT_API_URL, { method: 'POST', body: JSON.stringify({ action: 'update', id: o.id, chatMessages: msgs }) }).catch(()=>{}); }
+        async function sendCustChat(e) { e.preventDefault(); const inp = document.getElementById('cust-chat-input'), t = inp.value.trim(); if (!t) return; const o = myOrders.find(x => x.id === activeCustChatOrderId); const msgs = parseChatMessages(o); msgs.push({ msgId: 'm-'+Date.now(), sender: 'customer', text: t, time: new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}) }); o.chatMessages = msgs; safeSetItem('obb_my_orders', JSON.stringify(myOrders)); inp.value=''; renderCustChatMessages(); fetch(config.apiUrl||DEFAULT_API_URL, { method: 'POST', body: JSON.stringify({ action: 'update', id: o.id, chatMessages: msgs }) }).catch(()=>{}); }
         let trackMap = null, trackLayer = null, trackingOrderId = null;
         function openLiveTrack(id) { trackingOrderId = id; document.getElementById('live-track-modal').classList.remove('hidden'); document.getElementById('live-track-modal').classList.add('flex'); setTimeout(() => renderLiveTrackMap(myOrders.find(x => x.id === id)), 150); }
         function renderLiveTrackMap(o) { if (!o) return; const c = o.driverCoords || o.pickupCoords || DEFAULT_CENTER; if (!trackMap) { trackMap = L.map('live-track-map').setView([c.lat||c[0], c.lng||c[1]], 15); L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { subdomains: '0123', maxZoom: 20 }).addTo(trackMap); trackLayer = L.layerGroup().addTo(trackMap); } else trackMap.invalidateSize(true); trackLayer.clearLayers(); if (o.pickupCoords?.lat) L.marker([o.pickupCoords.lat, o.pickupCoords.lng]).addTo(trackLayer); if (o.driverCoords?.lat) L.marker([o.driverCoords.lat, o.driverCoords.lng]).addTo(trackLayer); }
@@ -1102,7 +1142,7 @@
             if (o) {
                 o.rating = selectedRating;
                 o.review = document.getElementById('rating-comment').value.trim();
-                localStorage.setItem('obb_my_orders', JSON.stringify(myOrders));
+                safeSetItem('obb_my_orders', JSON.stringify(myOrders));
                 try {
                     await fetch(config.apiUrl || DEFAULT_API_URL, {
                         method: 'POST',
@@ -1115,7 +1155,7 @@
             closeRatingModal();
             renderActivityList();
         }
-        function clearFinishedHistory() { isCashUnlocked(); myOrders = myOrders.filter(o => !canDeleteOrder(o)); localStorage.setItem('obb_my_orders', JSON.stringify(myOrders)); renderActivityList(); updateActivityBadge(); }
+        function clearFinishedHistory() { isCashUnlocked(); myOrders = myOrders.filter(o => !canDeleteOrder(o)); safeSetItem('obb_my_orders', JSON.stringify(myOrders)); renderActivityList(); updateActivityBadge(); }
         function downloadQrisImage() { const i = document.getElementById('pay-qris-img'); if (i?.src) window.open(i.src, '_blank'); }
 
         async function syncMyOrders(silent = true) {
@@ -1136,7 +1176,7 @@
                     if (s.opStatus) { config.opStatus = s.opStatus; document.getElementById('op-status-banner').classList.toggle('hidden', String(s.opStatus).toLowerCase() !== 'tutup'); }
                     if (s.rateBase) config.rateBase = Number(s.rateBase) || config.rateBase;
                     if (s.rateKm) config.rateKm = Number(s.rateKm) || config.rateKm;
-                    if (s.driversList) { const dl = typeof s.driversList === 'string' ? JSON.parse(s.driversList) : s.driversList; if (Array.isArray(dl)) { config.driversList = dl; localStorage.setItem('obb_cust_drivers', JSON.stringify(dl)); } }
+                    if (s.driversList) { const dl = typeof s.driversList === 'string' ? JSON.parse(s.driversList) : s.driversList; if (Array.isArray(dl)) { config.driversList = dl; safeSetItem('obb_cust_drivers', JSON.stringify(dl)); } }
                     if (s.bannerSlides) { const bs = typeof s.bannerSlides === 'string' ? JSON.parse(s.bannerSlides) : s.bannerSlides; if (Array.isArray(bs) && bs.length) renderBannerSlidesFromAdmin(bs); }
                     if (s.serviceBgs) {
                         const sb = typeof s.serviceBgs === 'string' ? JSON.parse(s.serviceBgs) : s.serviceBgs;
@@ -1144,7 +1184,7 @@
                             const validBgs = sb.filter(x => x && x.img);
                             if (validBgs.length) {
                                 SERVICE_BGS = validBgs;
-                                localStorage.setItem('obb_cust_service_bgs', JSON.stringify(SERVICE_BGS));
+                                safeSetItem('obb_cust_service_bgs', JSON.stringify(SERVICE_BGS));
                                 const curBg = SERVICE_BGS[svcBgIdx % SERVICE_BGS.length];
                                 const activeLayer = document.getElementById(svcBgFront === 1 ? 'svc-bg-1' : 'svc-bg-2');
                                 if (activeLayer && curBg) activeLayer.style.backgroundImage = `url('${curBg.img}')`;
@@ -1159,7 +1199,7 @@
                     cloudOrdersCache = remoteOrders;
                     if (myOrders.length) {
                         myOrders = myOrders.map(local => { const r = remoteOrders.find(x => x.id === local.id); return r ? { ...local, ...r, chatMessages: mergeChatMessages(parseChatMessages(local), parseChatMessages(r)) } : local; });
-                        localStorage.setItem('obb_my_orders', JSON.stringify(myOrders));
+                        safeSetItem('obb_my_orders', JSON.stringify(myOrders));
                         if (hasCustSyncedOnce) {
                             myOrders.forEach(o => {
                                 const msgs = parseChatMessages(o);
