@@ -628,27 +628,35 @@
                 }
                 // Mode Web (GitHub Pages)
                 if (window.OneSignalDeferred) {
+                    showToast('Menghubungi OneSignal...', 'info');
                     window.OneSignalDeferred.push(async function(OneSignal) {
                         try {
-                            if (OneSignal.Notifications && OneSignal.Notifications.permission) {
-                                showToast('Notifikasi sudah aktif di HP ini!', 'success');
+                            const perm = OneSignal.Notifications ? OneSignal.Notifications.permission : false;
+                            const subId = OneSignal.User && OneSignal.User.PushSubscription ? OneSignal.User.PushSubscription.id : null;
+                            if (perm && subId) {
+                                showToast('Aktif! ID: ' + String(subId).slice(0, 8) + '...', 'success');
                                 return;
                             }
-                            if (OneSignal.Slidedown && typeof OneSignal.Slidedown.promptPush === 'function') {
-                                await OneSignal.Slidedown.promptPush({ force: true });
-                            } else if (OneSignal.Notifications && typeof OneSignal.Notifications.requestPermission === 'function') {
+                            if (OneSignal.Notifications && typeof OneSignal.Notifications.requestPermission === 'function') {
                                 await OneSignal.Notifications.requestPermission();
+                            } else if (OneSignal.Slidedown && typeof OneSignal.Slidedown.promptPush === 'function') {
+                                await OneSignal.Slidedown.promptPush({ force: true });
                             }
-                            showToast('Pilih "Izinkan / Allow" jika pop-up muncul.', 'info');
+                            const newSubId = OneSignal.User && OneSignal.User.PushSubscription ? OneSignal.User.PushSubscription.id : null;
+                            if (newSubId) {
+                                showToast('Berhasil daftar! ID: ' + String(newSubId).slice(0, 8) + '...', 'success');
+                            } else {
+                                showToast('Izin Browser: ' + (window.Notification ? Notification.permission : 'tidak didukung') + ' • Belum dapat ID', 'error');
+                            }
                         } catch (err) {
-                            showToast('Gagal memunculkan izin notifikasi. Pastikan file OneSignalSDKWorker.js ada di GitHub.', 'error');
+                            showToast('Error OneSignal: ' + (err && err.message ? err.message : err), 'error');
                         }
                     });
                 } else {
-                    showToast('Buka halaman lewat link HTTPS GitHub Pages untuk mengaktifkan notifikasi.', 'info');
+                    showToast('SDK belum termuat. Protokol: ' + window.location.protocol, 'error');
                 }
-            } catch (_) {
-                showToast('Gagal membuka izin notifikasi.', 'error');
+            } catch (e) {
+                showToast('Gagal: ' + (e && e.message ? e.message : e), 'error');
             }
         }
 
