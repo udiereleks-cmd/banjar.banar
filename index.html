@@ -597,8 +597,9 @@
                         try {
                             await OneSignal.init({
                                 appId: ONESIGNAL_APP_ID,
-                                serviceWorkerPath: 'OneSignalSDKWorker.js',
-                                serviceWorkerUpdaterPath: 'OneSignalSDKWorker.js',
+                                serviceWorkerPath: '/banjar.banar/OneSignalSDKWorker.js',
+                                serviceWorkerUpdaterPath: '/banjar.banar/OneSignalSDKWorker.js',
+                                serviceWorkerParam: { scope: '/banjar.banar/' },
                                 notifyButton: { enable: true }
                             });
                             // Munculkan pop-up izin otomatis setelah halaman siap
